@@ -8,12 +8,12 @@ use std::{fs,path::{Path,PathBuf},process::Command};
 type R<T>=Result<T,Box<dyn std::error::Error>>;
 #[derive(Debug,Clone,Copy,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(rename_all="kebab-case")]
-enum Alvo{Archicad,Revit,RevitArq,Cypecad,Autocad}
+pub(crate) enum Alvo{Archicad,Revit,RevitArq,Cypecad,Autocad}
 impl Alvo{
     fn parse(s:&str)->R<Self>{
         Ok(match s{"archicad"=>Self::Archicad,"revit"=>Self::Revit,"revit-arq"=>Self::RevitArq,"cypecad"=>Self::Cypecad,"autocad"=>Self::Autocad,_=>return Err("Alvo: archicad | revit | revit-arq | cypecad | autocad".into())})
     }
-    fn ficheiro(self)->&'static str{
+    pub(crate) fn ficheiro(self)->&'static str{
         match self{Self::Archicad=>"Projecto.pln",Self::Revit|Self::RevitArq=>"Projecto.rvt",Self::Cypecad=>"Obra.cyp",Self::Autocad=>"Planta.dwg"}
     }
     fn estrutural(self)->bool{matches!(self,Self::Revit|Self::Cypecad)}
@@ -26,7 +26,7 @@ impl Alvo{
         }
     }
 }
-fn versao_valida(a:Alvo,v:&str)->bool{
+pub(crate) fn versao_valida(a:Alvo,v:&str)->bool{
     if v.is_empty()||v.len()>16||!v.bytes().all(|c|c.is_ascii_alphanumeric()||c==b'.'||c==b'-'){return false;}
     match a{Alvo::Archicad=>v.parse::<u16>().is_ok_and(|x|(17..=99).contains(&x)),Alvo::Revit|Alvo::RevitArq|Alvo::Autocad=>v.parse::<u16>().is_ok_and(|x|(2000..=2100).contains(&x)),Alvo::Cypecad=>v.split('.').next().and_then(|x|x.parse::<u16>().ok()).is_some_and(|x|(2000..=2100).contains(&x))}
 }
@@ -50,7 +50,7 @@ fn copiar(origem:&Path,dest:&Path)->R<()>{
     if !fs::metadata(origem)?.is_file(){return Err("Entrada não é ficheiro regular".into());}
     fs::copy(origem,dest)?;Ok(())
 }
-fn preparar(origem:&Path,alvo:Alvo,v:&str,dir:&Path)->R<()>{
+pub(crate) fn preparar(origem:&Path,alvo:Alvo,v:&str,dir:&Path)->R<()>{
     let t=Trabalho::novo(alvo,v)?;
     // Pasta exclusiva: nunca substituir entregas ou trabalhos anteriores.
     let f=if alvo.estrutural(){"Estrutura_IFC2X3.ifc"}else{"Modelo_IFC2X3.ifc"};

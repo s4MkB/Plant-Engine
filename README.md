@@ -29,7 +29,7 @@ O proprietário pretende disponibilizar o projecto em código aberto. A licença
 
 ### Interoperabilidade CAD/BIM
 
-Cada entrega inclui IFC2x3 e IFC4, e desenhos de arquitectura, estrutura e fundações em DXF R12/2000/2013/2018. A unidade DXF é mm; IFC em m. O perfil R12 deve ser importado com 1 unidade = 1 mm. Use IFC2x3 como primeira opção no Archicad antigo e IFC4 quando a versão/tradutor o permitir. Os formatos foram verificados pelo motor; a abertura em Archicad, Revit e CYPECAD ainda requer ensaios externos, e não existe certificação EXPRESS/MVD. Não serializa directamente PLN, RVT, CYP ou DWG; esses formatos requerem o conversor oficial da versão seleccionada.
+Cada entrega inclui IFC2x3 e IFC4, e desenhos de arquitectura, estrutura e fundações em DXF R12/2000/2013/2018. A unidade DXF é mm; IFC em m. O perfil R12 deve ser importado com 1 unidade = 1 mm. Use IFC2x3 como primeira opção no Archicad antigo e IFC4 quando a versão/tradutor o permitir. Os formatos foram verificados pelo motor; a abertura em Archicad, Revit e CYPECAD ainda requer ensaios externos, e não existe certificação EXPRESS/MVD. Não serializa directamente PLN, RVT ou CYP; esses formatos requerem o conversor oficial da versão seleccionada. DWG é produzido em Rust com a feature dwg.
 
 Ver [INTEROPERABILIDADE_V03](evolucao/INTEROPERABILIDADE_V03.md), [matriz de aceitação](evolucao/ACEITACAO_CAD_BIM.md) e [evolução geométrica](evolucao/RUST_GEOMETRIA_V02.md).
 
@@ -44,3 +44,13 @@ A branch unificada incorpora as alterações de IFC estrutural, DXF e trabalhos 
 ## Laboratório de contentores nativos v0.5
 
 `codec-lab container` e `container-diff` inventariam CFB/ZIP e comparam hashes de secções sem alterar ficheiros. PLN ROF apenas identificado por assinatura. Ver [LAB_CONTENTORES_V05](evolucao/LAB_CONTENTORES_V05.md). Não é escritor PLN/RVT/CYP.
+
+## Entrega única de intercâmbio
+
+```sh
+cargo build --locked --release --features dwg
+planta entregar exemplos/t3.json entrega 20 2024 2024.f
+planta entregar verificar entrega
+```
+
+Uma pasta exclusiva contém o projecto, desenhos, IFC2x3/IFC4, DXF/DWG, dados estruturais e quatro trabalhos de conversão (Archicad, Revit arquitectura e estrutura, CYPECAD), mais inventário SHA-256. O comando verificar comprova a integridade dos ficheiros originais, não a sua validade profissional. A ausência de `manifest.json` ou presença de `FALHA.txt` significa entrega incompleta. Os trabalhos não são PLN/RVT/CYP nativos. Nenhum escritor integral destes três formatos foi demonstrado; os codecs de investigação são opcionais, não uma solução de produção.
