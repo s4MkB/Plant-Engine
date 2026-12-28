@@ -1,0 +1,17 @@
+[package]
+name = "planta"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+base64 = "0.23.1"
+pdf-writer = "0.12"
+png = "0.18.1"
+resvg = "0.45"
+roxmltree = "0.20"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+svg2pdf = "0.13.0"
+
+[profile.release]
+lto = true
+strip = true

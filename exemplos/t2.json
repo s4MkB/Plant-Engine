@@ -1,0 +1,166 @@
+{
+ "nome": "Casa T2",
+ "terreno": {
+  "largura": 12,
+  "profundidade": 25,
+  "recuo_frente": 4,
+  "recuo_lado": 1.5,
+  "recuo_fundo": 3
+ },
+ "casa": {
+  "x": 2,
+  "y": 6
+ },
+ "divisoes": [
+  {
+   "id": "var",
+   "nome": "Varanda",
+   "tipo": "varanda",
+   "x": 4,
+   "y": -1.8,
+   "l": 4,
+   "p": 1.8
+  },
+  {
+   "id": "coz",
+   "nome": "Cozinha",
+   "tipo": "cozinha",
+   "x": 0,
+   "y": 0,
+   "l": 3.5,
+   "p": 3.5
+  },
+  {
+   "id": "sala",
+   "nome": "Sala",
+   "tipo": "sala",
+   "x": 3.5,
+   "y": 0,
+   "l": 4.5,
+   "p": 4
+  },
+  {
+   "id": "cor",
+   "nome": "Corredor",
+   "tipo": "corredor",
+   "x": 3.5,
+   "y": 4,
+   "l": 1.35,
+   "p": 4.5
+  },
+  {
+   "id": "wc",
+   "nome": "WC",
+   "tipo": "wc",
+   "x": 0,
+   "y": 3.5,
+   "l": 3.5,
+   "p": 1.8
+  },
+  {
+   "id": "q1",
+   "nome": "Quarto 1",
+   "tipo": "quarto",
+   "x": 0,
+   "y": 5.3,
+   "l": 3.5,
+   "p": 3.2
+  },
+  {
+   "id": "q2",
+   "nome": "Quarto 2",
+   "tipo": "quarto",
+   "x": 4.85,
+   "y": 4,
+   "l": 3.15,
+   "p": 4.5
+  }
+ ],
+ "portas": [
+  {
+   "de": "sala",
+   "para": "fora",
+   "lado": "frente",
+   "pos": 2.0,
+   "largura": 1.0
+  },
+  {
+   "de": "sala",
+   "para": "coz",
+   "lado": "esq",
+   "pos": 1.5,
+   "largura": 1.0
+  },
+  {
+   "de": "sala",
+   "para": "cor",
+   "lado": "fundo",
+   "pos": 0.1,
+   "largura": 0.9
+  },
+  {
+   "de": "cor",
+   "para": "wc",
+   "lado": "esq",
+   "pos": 0.2,
+   "largura": 0.8
+  },
+  {
+   "de": "cor",
+   "para": "q1",
+   "lado": "esq",
+   "pos": 2.0,
+   "largura": 0.9
+  },
+  {
+   "de": "cor",
+   "para": "q2",
+   "lado": "dir",
+   "pos": 0.4,
+   "largura": 0.9
+  }
+ ],
+ "janelas": [
+  {
+   "de": "sala",
+   "lado": "frente",
+   "pos": 0.4,
+   "largura": 1.4
+  },
+  {
+   "de": "sala",
+   "lado": "dir",
+   "pos": 1.2,
+   "largura": 1.6
+  },
+  {
+   "de": "coz",
+   "lado": "frente",
+   "pos": 0.9,
+   "largura": 1.6
+  },
+  {
+   "de": "wc",
+   "lado": "esq",
+   "pos": 0.6,
+   "largura": 0.6
+  },
+  {
+   "de": "q1",
+   "lado": "esq",
+   "pos": 0.8,
+   "largura": 1.6
+  },
+  {
+   "de": "q2",
+   "lado": "dir",
+   "pos": 1.4,
+   "largura": 1.6
+  }
+ ],
+ "estrutura": {
+  "sigma_adm_kpa": 100,
+  "zona_sismica": 2,
+  "zona_vento": 1
+ }
+}

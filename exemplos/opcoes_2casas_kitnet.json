@@ -1,0 +1,4 @@
+{ "nome": "2 casas de 2 quartos e 1 kitnet num lote de 15 × 30",
+  "terreno": { "largura": 15, "profundidade": 30, "recuo_frente": 4, "recuo_lado": 1.5, "recuo_fundo": 3 },
+  "pisos_max": 2,
+  "unidades": [ { "nome": "Casa T2", "quartos": 2, "quantas": 2 }, { "nome": "Kitnet", "quartos": 0 } ] }

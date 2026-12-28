@@ -1,0 +1,3 @@
+{ "nome": "Pedido: T5 com garagem para 2 num lote de 12 × 20",
+  "terreno": { "largura": 12, "profundidade": 20, "recuo_frente": 5, "recuo_lado": 1.5, "recuo_fundo": 3 },
+  "pisos_max": 1, "quartos": 5, "suites": 2, "escritorio": true, "garagem": 2, "lavandaria": true }

@@ -1,23 +1,26 @@
 # PLANTA Engine
 
-Motor de concepção arquitectónica, CAD, GIS, BIM e especialidades de engenharia, desenvolvido prioritariamente em Rust. Projecto aberto em desenvolvimento, não certificado para execução de obras.
+Motor de projecto residencial em Rust: geração determinística, validação geométrica, documentação, especialidades e exportação BIM. Desenvolvimento activo; não certificado para execução de obras.
 
-## Estado da publicação
-
-Este primeiro commit transfere o módulo de cobertura geométrica do motor local, os seis testes originais, uma interface independente, o catálogo de fontes externas e automação de CI/aquisição. O restante projecto local (incluindo o solucionador de plantas, IFC, desenho, instalações e estruturas) ainda precisa de ser importado. Não confundir esta base com o motor integral.
-
-## Testes
+## Compilar e testar
 
 ```sh
-cargo test --manifest-path crates/planta-geometry/Cargo.toml
+cargo build --locked --release
+cargo test --locked
+cargo run --locked -- conceber exemplos/concepcao_t3.json saida/alternativas
+cargo run --locked -- saida/alternativas/alternativa-01.json saida/entrega
 ```
 
-O cálculo de cobertura de rectângulos em planta não certifica apoio estrutural.
+`conceber` gera alternativas sem IA externa, para habitações térreas rectangulares de 1–5 quartos e 1–3 WC, através de enumeração determinística de duas alas. Verifica as regras existentes. Não implementa ainda polígonos livres, suites privativas, escadas, mobiliário ou busca global. O custo heurístico é uma preferência de busca, não classificação profissional. Sem solução significa que esta família de arranjos não produziu solução.
 
-## Fontes externas
+## Integração externa
 
-O catálogo em evolucao/FONTES.tsv identifica 21 candidatos. O workflow de aquisição clona revisões para investigação e regista os commits e licenças detectadas; não executa código de terceiros. Licenças precisam de revisão antes de redistribuição. A licença definitiva do código próprio deverá ser definida pelo proprietário.
+`evolucao/FONTES.tsv` é a lista de aquisição e revisão; `scripts/obter_fontes.sh` obtém fontes com registo de commit. O workflow manual de aquisição tenta todos os repositórios e guarda metadados. Não compila nem incorpora automaticamente código de terceiros. O workflow Rust compila e testa o código e gera um exemplo completo em Linux.
 
-## Próximos módulos
+## Licenciamento
 
-Núcleo geométrico poligonal, topologia, GIS, geração autónoma e restrições, modelo BIM, CAD/DXF/IFC, estruturas, instalações, compatibilização e validação normativa.
+O proprietário pretende disponibilizar o projecto em código aberto. A licença definitiva do código original deve ser confirmada antes de tornar o repositório público. Dados ResPlan: ver `biblioteca/LICENCA.md`. As licenças de cada dependência e documentos de terceiros continuam a aplicar-se, incluindo restrições de redistribuição, mesmo sem finalidade comercial. Não atribuir licença única a dados e documentos externos sem revisão. A publicação inicial recomendada é privada até essa revisão.
+
+## Estado
+
+Consultar `evolucao/MATRIZ.md`, `evolucao/ARQUITECTURA.md`, `evolucao/VALIDACAO.md` e `evolucao/ENTREGA_GIT.md`. Os novos testes e workflows foram preparados mas não executados no ambiente de geração deste pacote (sem Cargo/Rust e sem acesso directo ao GitHub). Nenhuma compilação ou integração upstream bem-sucedida é reivindicada.

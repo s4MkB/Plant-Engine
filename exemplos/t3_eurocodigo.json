@@ -1,0 +1,242 @@
+{
+ "nome": "Casa T3",
+ "terreno": {
+  "largura": 15,
+  "profundidade": 30,
+  "recuo_frente": 5,
+  "recuo_lado": 1.5,
+  "recuo_fundo": 3
+ },
+ "casa": {
+  "x": 2.5,
+  "y": 7
+ },
+ "divisoes": [
+  {
+   "id": "var",
+   "nome": "Varanda",
+   "tipo": "varanda",
+   "x": 0,
+   "y": -2,
+   "l": 5.4,
+   "p": 2
+  },
+  {
+   "id": "sala",
+   "nome": "Sala",
+   "tipo": "sala",
+   "x": 0,
+   "y": 0,
+   "l": 5.4,
+   "p": 4.5
+  },
+  {
+   "id": "coz",
+   "nome": "Cozinha / Refeições",
+   "tipo": "cozinha",
+   "x": 5.4,
+   "y": 0,
+   "l": 4.6,
+   "p": 4.5
+  },
+  {
+   "id": "cor",
+   "nome": "Corredor",
+   "tipo": "corredor",
+   "x": 4.05,
+   "y": 4.5,
+   "l": 1.35,
+   "p": 7.5
+  },
+  {
+   "id": "q2",
+   "nome": "Quarto 2",
+   "tipo": "quarto",
+   "x": 0,
+   "y": 4.5,
+   "l": 4.05,
+   "p": 3.5
+  },
+  {
+   "id": "q3",
+   "nome": "Quarto 3",
+   "tipo": "quarto",
+   "x": 0,
+   "y": 8,
+   "l": 4.05,
+   "p": 4
+  },
+  {
+   "id": "wc1",
+   "nome": "WC social",
+   "tipo": "wc",
+   "x": 5.4,
+   "y": 4.5,
+   "l": 4.6,
+   "p": 1.8
+  },
+  {
+   "id": "wc2",
+   "nome": "WC da suite",
+   "tipo": "wc",
+   "x": 5.4,
+   "y": 6.3,
+   "l": 4.6,
+   "p": 1.9
+  },
+  {
+   "id": "suite",
+   "nome": "Suite",
+   "tipo": "quarto",
+   "x": 5.4,
+   "y": 8.2,
+   "l": 4.6,
+   "p": 3.8
+  }
+ ],
+ "portas": [
+  {
+   "de": "sala",
+   "para": "fora",
+   "lado": "frente",
+   "pos": 2.0,
+   "largura": 1.0
+  },
+  {
+   "de": "sala",
+   "para": "coz",
+   "lado": "dir",
+   "pos": 1.5,
+   "largura": 1.2
+  },
+  {
+   "de": "sala",
+   "para": "cor",
+   "lado": "fundo",
+   "pos": 4.3,
+   "largura": 1.0
+  },
+  {
+   "de": "cor",
+   "para": "q2",
+   "lado": "esq",
+   "pos": 0.4,
+   "largura": 0.9
+  },
+  {
+   "de": "cor",
+   "para": "q3",
+   "lado": "esq",
+   "pos": 3.9,
+   "largura": 0.9
+  },
+  {
+   "de": "cor",
+   "para": "wc1",
+   "lado": "dir",
+   "pos": 0.4,
+   "largura": 0.8
+  },
+  {
+   "de": "cor",
+   "para": "suite",
+   "lado": "dir",
+   "pos": 4.1,
+   "largura": 0.9
+  },
+  {
+   "de": "suite",
+   "para": "wc2",
+   "lado": "frente",
+   "pos": 0.5,
+   "largura": 0.8
+  },
+  {
+   "de": "coz",
+   "para": "fora",
+   "lado": "dir",
+   "pos": 0.4,
+   "largura": 0.9
+  }
+ ],
+ "janelas": [
+  {
+   "de": "sala",
+   "lado": "frente",
+   "pos": 0.4,
+   "largura": 1.4
+  },
+  {
+   "de": "sala",
+   "lado": "esq",
+   "pos": 1.4,
+   "largura": 1.8
+  },
+  {
+   "de": "coz",
+   "lado": "frente",
+   "pos": 1.4,
+   "largura": 1.8
+  },
+  {
+   "de": "coz",
+   "lado": "dir",
+   "pos": 2.0,
+   "largura": 1.6
+  },
+  {
+   "de": "q2",
+   "lado": "esq",
+   "pos": 1.0,
+   "largura": 1.6
+  },
+  {
+   "de": "q3",
+   "lado": "esq",
+   "pos": 1.2,
+   "largura": 1.5
+  },
+  {
+   "de": "q3",
+   "lado": "fundo",
+   "pos": 1.3,
+   "largura": 1.5
+  },
+  {
+   "de": "wc1",
+   "lado": "dir",
+   "pos": 0.6,
+   "largura": 0.6
+  },
+  {
+   "de": "wc2",
+   "lado": "dir",
+   "pos": 0.65,
+   "largura": 0.6
+  },
+  {
+   "de": "suite",
+   "lado": "dir",
+   "pos": 1.1,
+   "largura": 1.6
+  },
+  {
+   "de": "suite",
+   "lado": "fundo",
+   "pos": 1.5,
+   "largura": 1.6
+  },
+  {
+   "de": "cor",
+   "lado": "fundo",
+   "pos": 0.2,
+   "largura": 0.8
+  }
+ ],
+ "estrutura": {
+  "sigma_adm_kpa": 100,
+  "zona_sismica": 2,
+  "zona_vento": 1,
+  "norma": "eurocodigo"
+ }
+}
