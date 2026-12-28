@@ -17,7 +17,8 @@ jobs:
       - name: Generate and verify integrated models
         run: |
           set -eu
-          target/debug/planta entregar exemplos/t3.json target/t3-eng 20 2024 2024.f
+          target/debug/planta entregar exemplos/t3_eurocodigo.json target/t3-eng 20 2024 2024.f
+          test -s target/t3-eng/Projecto/Modelo_SAF_2.2.xlsx
           target/debug/planta entregar verificar target/t3-eng
           target/debug/planta entregar exemplos/duplex.json target/duplex-eng 28 2026 2026
           target/debug/planta entregar verificar target/duplex-eng

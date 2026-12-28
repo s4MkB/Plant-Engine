@@ -1,5 +1,7 @@
 //! Linear elastic 3D Euler-Bernoulli frame, 6 DOF/node, kN/m/rad.
 //! Separate from the legacy RC design; no code-compliance assertion.
+#[path="saf.rs"]
+mod saf;
 use crate::estrutura::{Estrutura,BETAO};
 use serde::{Serialize,Deserialize};
 use std::{fs,path::Path,collections::BTreeSet};
@@ -123,16 +125,22 @@ pub(crate) fn exportar(e:&Estrutura,dir:&Path)->R<()>{
         Ok(m)=>{let report=match solve(&m){Ok(s)=>serde_json::json!({"estado":"diagnostico_peso_proprio_barras","resultado":s,"limitacoes":m.notes}),Err(err)=>serde_json::json!({"estado":"nao_resolvido","motivo":err.to_string(),"limitacoes":m.notes})};(serde_json::to_value(m)?,report)}
         Err(err)=>(serde_json::json!({"schema":"planta.frame3d/1","estado":"nao_construido","motivo":err.to_string()}),serde_json::json!({"estado":"nao_resolvido","motivo":err.to_string()}))
     };
+    if e.norma.familia==crate::normas::Familia::Eurocodigo {
+        let status=(||->R<()>{let m:Model=serde_json::from_value(model.clone())?;saf::write_saf(&m,"C25/30","EC-Standard-EN",&dir.join("Modelo_SAF_2.2.xlsx"))?;Ok(())})();
+        let receipt=match status{Ok(())=>serde_json::json!({"estado":"perfil_barras_saf_2.2_gerado","validacao":"OOXML interno; importação externa não testada; apenas peso próprio de barras"}),Err(err)=>serde_json::json!({"estado":"nao_gerado","motivo":err.to_string()})};
+        fs::write(dir.join("SAF_estado.json"),serde_json::to_vec_pretty(&receipt)?)?;
+    }
     fs::write(dir.join("Modelo_analitico.json"),serde_json::to_vec_pretty(&model)?)?;
     fs::write(dir.join("Analise_espacial.json"),serde_json::to_vec_pretty(&report)?)?;Ok(())
 }
 pub(crate) fn cli(a:&[String])->R<()>{
+    if let [cmd,input,output,grade,code]=a { if cmd=="saf" { let m:Model=serde_json::from_slice(&fs::read(input)?)?; return saf::write_saf(&m,grade,code,Path::new(output)); }}
     if let [input,output]=a{let model:Model=serde_json::from_slice(&fs::read(input)?)?;let r=solve(&model)?;let mut file=fs::OpenOptions::new().write(true).create_new(true).open(output)?;serde_json::to_writer_pretty(&mut file,&r)?;Ok(())}
     else{Err("uso: planta fem3d MODELO.json RESULTADO.json".into())}
 }
 #[cfg(test)]mod tests{
     use super::*;
-    fn model(q:V,force:D)->Model{
+    pub(super) fn model(q:V,force:D)->Model{
         Model{schema:"planta.frame3d/1".into(),nodes:vec![Node{id:"A".into(),xyz:[0.,0.,0.],fixed:[true;6]},Node{id:"B".into(),xyz:[2.,0.,0.],fixed:[false;6]}],
             members:vec![rectangular("V".into(),0,1,0.2,0.4,30e6,q,[0.,1.,0.])],loads:vec![Load{node:1,force}],notes:vec![]}
     }
