@@ -1,0 +1,19 @@
+{
+  "separated_before_connection": true,
+  "pipes": [
+    {
+      "id": "RD1",
+      "kind": "descarga_domestica",
+      "nominal_mm": 50,
+      "horizontal_length_m": 4,
+      "invert_drop_m": 0.08
+    },
+    {
+      "id": "RL1",
+      "kind": "ligacao_domestica",
+      "nominal_mm": 125,
+      "horizontal_length_m": 10,
+      "invert_drop_m": 0.2
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+name: Mozambique normative audit
+on:
+  push:
+    branches: [dev/mocambique-normativo]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  normative:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup default stable
+      - run: cargo test --locked --features dwg
+      - run: cargo build --locked --features dwg
+      - name: Integrated MZ audit and explicit hydraulic examples
+        run: |
+          set -eu
+          target/debug/planta normas-mz catalogo > target/catalogo-mz.json
+          target/debug/planta engenharia agua-mz exemplos/engenharia_agua.json target/agua-mz.json
+          target/debug/planta normas-mz saneamento exemplos/saneamento_mz.json target/saneamento-mz.json
+          target/debug/planta entregar exemplos/t3.json target/mz-t3 20 2024 2024.f
+          target/debug/planta entregar verificar target/mz-t3
+          target/debug/planta entregar exemplos/t3_eurocodigo.json target/mz-ec 28 2026 2026
+          target/debug/planta entregar verificar target/mz-ec
+          grep -F '"aprovacao_legal": false' target/mz-t3/Projecto/Normas_MZ.json
+          grep -F '"id": "EST-EC-NA"' target/mz-ec/Projecto/Normas_MZ.json
+          ! grep -F '"id": "EST-105-1"' target/mz-ec/Projecto/Normas_MZ.json
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: normativa-mz-evidence
+          path: |
+            target/mz-t3/
+            target/mz-ec/
+            target/catalogo-mz.json
+            target/agua-mz.json
+            target/saneamento-mz.json

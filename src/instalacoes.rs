@@ -49,7 +49,7 @@ pub fn electrica(p: &Projecto, quadros: &[Vec<Circuito>]) -> Vec<Pagina> {
     let quadros: Vec<Vec<(Circuito, bool)>> = quadros.iter().map(|q| q.iter().map(|c| { let mut c = c.clone(); let ok = dimensionar(&mut c, e.du); (c, ok) }).collect()).collect();
     let mut x = Texto::novo();
     x.titulo("1. Objecto e normas");
-    x.p(&format!("Dimensionamento da instalação eléctrica de baixa tensão de \"{}\", 230/400 V, 50 Hz. Não foi identificado regulamento moçambicano de cálculo para instalações de habitação. O licenciamento segue o Decreto 60/2021; o cálculo segue, por opção de projecto, as RTIEBT de Portugal (Portaria 949-A/2006). Potências por ponto segundo a NBR 5410 (Brasil) e factores de simultaneidade de apontamentos da UFRJ, ambos lidos em fontes secundárias.", p.nome));
+    x.p(&format!("Dimensionamento da instalação eléctrica de baixa tensão de \"{}\", 230/400 V, 50 Hz. Lei 12/2022; licenciamento: Decreto 60/2021; técnicos: Decreto 51/2013. Decreto 67/2011 trata redes de distribuição BT, não equivale a regras de instalação interior. Cálculos preliminares com RTIEBT Portugal e critérios NBR 5410 Brasil; aplicabilidade nacional não demonstrada. Confirmar requisitos do distribuidor, da entidade licenciadora e normas NM aplicáveis.", p.nome));
     x.titulo("2. Critérios");
     for t in ["Sobrecarga: Ib ≤ In ≤ Iz (disjuntores modulares, I2 = 1,45 In).", "Iz: cobre, PVC, em conduta (método B1), quadros 52-C1 e 52-C3.",
         "No máximo 8 pontos por circuito; climatizadores, fogão, máquina e termoacumulador em circuitos próprios.",
@@ -134,10 +134,10 @@ pub fn hidraulica(p: &Projecto, loicas: &[Vec<Loica>]) -> Vec<Pagina> {
     let sobra = 150.0 / 9.81 - altura - dh - 20.0 / 9.81; // mca no ponto mais desfavorável
     let mut x = Texto::novo();
     x.titulo("1. Objecto e normas");
-    x.p(&format!("Dimensionamento das redes de água e de esgotos de \"{}\". Decreto 15/2004 (redes prediais) e Decreto 30/2003 (redes públicas) de Moçambique. Onde o decreto só dá gráficos usam-se as expressões em uso em Portugal; a fossa segue a NBR 7229 (Brasil). Valores lidos por extracção automática dos diplomas: conferir nos quadros originais.", p.nome));
+    x.p(&format!("Dimensionamento das redes de água e de esgotos de \"{}\". Decreto 15/2004 (redes prediais); Lei 9/2024 e Decreto 98/2024 (redes públicas, revoga 30/2003). As aproximações de simultaneidade e a fossa com referência NBR 7229 são critérios complementares a validar, não substituem os anexos nacionais. Pressão, consumo, chuva e solo ainda são hipóteses de estudo.", p.nome));
     x.titulo("2. Consumo e reservatório");
     x.f(&format!("Habitantes: 2 × {quartos} quartos = {}", n(pessoas, 0)));
-    x.f(&format!("Consumo diário = {} × 125 = {} L (D30, art. 14)", n(pessoas, 0), n(consumo, 0)));
+    x.f(&format!("Consumo estimado = {} × 125 = {} L/dia (hipótese; confirmar dotação actual)", n(pessoas, 0), n(consumo, 0)));
     x.f(&format!("Reservatório: {} L (cerca de um dia; D15, art. 66)", n((consumo / 500.0).ceil() * 500.0, 0)));
     x.f(&format!("Água quente: {} a {} L acumulados, a 60 °C no máximo", n(30.0 * pessoas, 0), n(40.0 * pessoas, 0)));
     x.titulo("3. Aparelhos (anexos 4, 14 e 19)");
@@ -150,13 +150,14 @@ pub fn hidraulica(p: &Projecto, loicas: &[Vec<Loica>]) -> Vec<Pagina> {
     x.f(&format!("Diâmetro interior {} mm: U = {} m/s", n(di, 0), n(u, 2)));
     x.f(&format!("Flamant: J = 0,00056 · U^1,75 · D^-1,25 = {} m/m", n(j, 3)));
     x.f(&format!("Perdas = J × {} m × 1,25 = {} m", n(compr, 1), n(dh, 1)));
-    x.f(&format!("Com 150 kPa na ligação: pressão no ponto alto = {} m ({} kPa)", n(sobra, 1), n(sobra * 9.81, 0)));
+    x.f(&format!("Cenário hipotético 150 kPa na ligação: pressão residual estimada = {} m ({} kPa)", n(sobra, 1), n(sobra * 9.81, 0)));
+    x.p("D15/2004 art. 13(2): 50–600 kPa nos dispositivos; 150–300 kPa recomendado. Art. 20: obter pressões mínima e máxima da entidade gestora. Este cenário não comprova conformidade.");
     if sobra * 9.81 < 150.0 {
         let qp = 1.2 * qc * 3.6; // m3/h
         let h = altura + dh + 150.0 / 9.81;
         let vaso = qp / (4.0 * 25.0) * (h + 10.0) / (h + 10.0 - (h - 2.0)) * 1000.0;
-        x.p(&format!("Abaixo dos 150 kPa recomendados (D15, art. 13): prever reservatório e grupo de bombagem com duas bombas iguais (art. 73), Q = {} m³/h, H = {} m, e vaso de membrana de cerca de {} L (25 arranques/h).", n(qp, 1), n(h, 1), n((vaso / 10.0).ceil() * 10.0, 0)));
-    } else { x.p("A pressão da rede chega; confirmar a pressão real no local."); }
+        x.p(&format!("Cenário abaixo da faixa recomendada: estudar alternativas de abastecimento; grupo de bombagem hipotético, a confirmar, Q = {} m³/h, H = {} m, e vaso de membrana de cerca de {} L (25 arranques/h).", n(qp, 1), n(h, 1), n((vaso / 10.0).ceil() * 10.0, 0)));
+    } else { x.p("Neste cenário a pressão supera o limite inferior recomendado; confirmar também máximo e dados reais."); }
     x.titulo("5. Esgotos domésticos");
     let qd: f64 = todas.iter().map(|(_, l)| louca(l.tipo).1).sum();
     let qde = qc_esgoto(qd);
