@@ -65,7 +65,7 @@
       "title": "Decreto 98/2024, 30 Dezembro — sistemas públicos de água e drenagem",
       "evidence": "sumario_oficial",
       "url": "https://inm.gov.mz/pt-br/content/conselho-de-ministros-suplemento-n%C2%BA-19-de-301224-pag-5334-929-1004-br-n%C2%BA-251-boletim-da",
-      "note": "Revoga Decreto 30/2003; tabelas e artigos técnicos ainda por transcrever."
+      "note": "Revoga D30/2003. Arts. 116 e 118 consultados em reprodução secundária; critérios de colectores marcados como estimativas."
     },
     {
       "id": "MZ-L12-2022",
@@ -159,9 +159,9 @@
       "id": "MZ-D53-2008",
       "area": "acessibilidade",
       "title": "Decreto 53/2008 — dispositivos técnicos de acessibilidade",
-      "evidence": "referencia_a_confirmar",
-      "url": "https://www.inm.gov.mz/",
-      "note": "Obter texto oficial actualizado; não aplicar valores de cópia secundária automaticamente."
+      "evidence": "texto_publicado_portal_governamental",
+      "url": "https://www.pmaputo.gov.mz/por/content/download/5843/41955/version/1/file/dispositivos%2Btecnicos%2Bque%2Bpermitam%2Ba%2Bacessibilidade.pdf",
+      "note": "Arts. 2,5,7–9,17. Confirmar articulação com D20/2026."
     },
     {
       "id": "MZ-ORD08-2023",
@@ -223,9 +223,9 @@
       "id": "MZ-DM122-2021",
       "area": "riscos",
       "title": "Diploma Ministerial 122/2021 — resiliência de edificações escolares",
-      "evidence": "sumario_oficial",
-      "url": "https://www.inm.gov.mz/pt-br/content/sum%C3%A1rio-br-n%C2%BA-206-de-261021-boletim-da-rep%C3%BAblica-i-serie-p%C3%A1g-1697",
-      "note": "Âmbito escolar; não converter automaticamente os seus parâmetros em regras universais."
+      "evidence": "texto_boletim_consultado",
+      "url": "https://archive.gazettes.africa/archive/mz/2021/mz-government-gazette-series-i-dated-2021-10-26-no-206.pdf",
+      "note": "Arts. 8–10: intervalos de vento e sismo para escolas; não usar como mapa universal."
     },
     {
       "id": "MZ-TERRITORIO",
@@ -250,6 +250,30 @@
       "evidence": "catalogo_secundario_a_confirmar",
       "url": "https://www.studocu.com/row/document/universite-mouloud-mammeri-de-tizi-ouzou/chimie-organique/catalogo-de-normas-tecnicas-mocambicanas-innoq-2024/135895392",
       "note": "Instrumentos, redes e máquinas; confirmar edições e direitos."
+    },
+    {
+      "id": "MZ-D20-2026",
+      "area": "acessibilidade",
+      "title": "Decreto 20/2026, 5 Junho — Regulamento da Lei dos Direitos da Pessoa com Deficiência",
+      "evidence": "sumario_oficial",
+      "url": "https://inm.gov.mz/pt-br/content/sum%C3%A1rio-br-n%C2%BA-106-de-050626-boletim-da-rep%C3%BAblica-i-serie-p%C3%A1g-767",
+      "note": "Texto consolidado e articulação com D53/2008 ainda a confirmar."
+    },
+    {
+      "id": "MZ-D31-2026",
+      "area": "electricidade",
+      "title": "Decreto 31/2026, 7 Julho — Regulamento de concessões de energia eléctrica",
+      "evidence": "texto_boletim_consultado",
+      "url": "https://www.arcomoc.co.mz/legislacao/decreto-31-2026-regulamento-da-lei-da-electricidade/download",
+      "note": "Art. 73: parecer de disponibilidade; revoga D8/2000 e D42/2005, não se presume revogação D60/2021."
+    },
+    {
+      "id": "MZ-D98-2024-COPIA",
+      "area": "hidraulica",
+      "title": "Reprodução do BR 251, suplemento 19 — Decreto 98/2024",
+      "evidence": "copia_secundaria",
+      "url": "https://pt.scribd.com/document/916992621/2024-Regulamento-Drenagem-de-aguas-residuais",
+      "note": "Confirmar artigos em edição autêntica antes de uso de projecto."
     }
   ]
 }

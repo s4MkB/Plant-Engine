@@ -61,6 +61,8 @@ struct Projecto {
     #[serde(default)]
     localizacao: Option<localizacao::Localizacao>,
     #[serde(default)]
+    contexto_mz: Option<normas_mz::Contexto>,
+    #[serde(default)]
     clima: clima::Clima,
     #[serde(default)]
     estilo: String,
