@@ -9,6 +9,8 @@ type R<T>=Result<T,Box<dyn std::error::Error>>;
 const CATALOG:&str=include_str!("../normas/mz/catalogo.json");
 const EPS:f64=1e-8;
 #[path="normas_mz_seguranca.rs"]mod seguranca;
+#[path="normas_mz_contexto.rs"]mod contexto;
+pub(crate) use contexto::Contexto;
 #[derive(Serialize,Clone,Debug)]struct Check{
     id:&'static str,source:&'static str,article:&'static str,object:String,status:&'static str,
     observed:Option<f64>,minimum:Option<f64>,maximum:Option<f64>,unit:&'static str,detail:String,
@@ -102,9 +104,9 @@ pub(crate) fn exportar(p:&Projecto,e:&Estrutura,q:&[Vec<Circuito>],dir:&Path)->R
         ("HID-PRESSAO","MZ-D15-2004","13,20,23","Obter pressão mínima/máxima real e caudais de cálculo; usar engenharia agua-mz. A memória predial legado é estimativa."),
         ("HID-DRENAGEM","MZ-D15-2004","90,110,154–155","Separar pluviais e domésticas, verificar ramais; usar normas-mz saneamento para dados explícitos."),
         ("HID-DOC","MZ-D15-2004","248–251,256","Memória, cálculos, plantas/cortes, estimativa, escala e carimbo, assinatura/declaração; verificar peça por peça."),
-        ("HID-PUBLICA","MZ-D98-2024","âmbito","Redes públicas: não aplicar tabelas D30/2003 revogado; texto técnico D98/2024 ainda por implementar."),
+        ("HID-PUBLICA","MZ-D98-2024","âmbito","Redes públicas: critérios preliminares D98/2024 em contexto_mz; cópia secundária a confirmar; não aplicar tabelas revogadas."),
         ("INCENDIO","MZ-D23-2024","âmbito","Usar normas-mz incendio para dados exteriores e de sinalização explícitos. Classificação, evacuação, compartimentação, instalações técnicas e parecer ainda exigem projecto específico."),
-        ("ACESSIBILIDADE","MZ-L10-2024","âmbito","Verificar regulamento aplicável, circulação, rampas, sanitários, sinalização; D53/2008 e alterações por confirmar."),
+        ("ACESSIBILIDADE","MZ-L10-2024","âmbito","Lei 10/2024 e Decreto 20/2026; aplicar critérios D53/2008 com confirmação de compatibilidade e âmbito. Usar contexto_mz para medidas explícitas."),
         ("URBANISMO","MZ-TERRITORIO","plano local","DUAT, cadastro, alinhamento, licença, uso do solo, índices e recuos municipais confirmados por autoridade."),
         ("RISCOS","MZ-DM122-2021","âmbito escolar","Verificar riscos locais de ciclones, inundações e sismos; directrizes escolares só quando aplicáveis."),
         ("ORD-RESP","MZ-ORD08-2023","3–4","Validação e assinatura por engenheiro credenciado para cada acto. Software não substitui responsável."),
@@ -116,6 +118,7 @@ pub(crate) fn exportar(p:&Projecto,e:&Estrutura,q:&[Vec<Circuito>],dir:&Path)->R
         if v.trim().is_empty(){c.push(pending("DOC-CAMPO","MZ-D15-2004","250(3)",field,"Campo de identificação não preenchido."));}
     }
     seguranca::checklist_electrica(&mut c);
+    contexto::integrar(p,e,&mut c)?;
     for x in &mut c { if x.id.contains("PROXY") { x.status=if x.status=="criterio_satisfeito"{"estimativa_dentro_criterio"}else{"estimativa_fora_criterio"}; } }
     let mut csv="regra;fonte;artigo;objecto;estado;valor;min;max;unidade;observacao\n".to_string();
     let esc=|s:&str|format!("\"{}\"",s.replace('"',"\"\"").replace(['\r','\n']," "));
@@ -170,8 +173,9 @@ pub(crate) fn cli(a:&[String])->R<()>{
     match a{
         [cmd] if cmd=="catalogo"=>{println!("{CATALOG}");Ok(())},
         [cmd,input,output] if cmd=="saneamento"=>{let m:Drainage=serde_json::from_slice(&fs::read(input)?)?;let v=drainage(&m)?;let mut f=fs::OpenOptions::new().create_new(true).write(true).open(output)?;serde_json::to_writer_pretty(&mut f,&v)?;Ok(())},
+        [cmd,input,output] if cmd=="contexto"=>{let m:Contexto=serde_json::from_slice(&fs::read(input)?)?;let v=contexto::avaliar(&m)?;let mut f=fs::OpenOptions::new().create_new(true).write(true).open(output)?;serde_json::to_writer_pretty(&mut f,&v)?;Ok(())},
         [cmd,input,output] if cmd=="incendio"=>{let m=serde_json::from_slice(&fs::read(input)?)?;let v=seguranca::incendio(&m)?;let mut f=fs::OpenOptions::new().create_new(true).write(true).open(output)?;serde_json::to_writer_pretty(&mut f,&v)?;Ok(())},
-        _=>Err("uso: planta normas-mz catalogo | planta normas-mz saneamento MODELO.json RESULTADO.json | planta normas-mz incendio MODELO.json RESULTADO.json".into())
+        _=>Err("uso: planta normas-mz catalogo | planta normas-mz saneamento MODELO.json RESULTADO.json | planta normas-mz incendio|contexto MODELO.json RESULTADO.json".into())
     }
 }
 #[cfg(test)]mod tests{

@@ -1,0 +1,30 @@
+name: Mozambique complementary context
+on:
+  push:
+    branches: [dev/mz-normative-context]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  context:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup default stable
+      - run: cargo test --locked --features dwg
+      - run: cargo build --locked --features dwg
+      - run: |
+          set -eu
+          target/debug/planta normas-mz contexto exemplos/contexto_mz.json target/contexto-mz.json
+          target/debug/planta entregar exemplos/t3_contexto_mz.json target/t3-contexto 20 2024 2024.f
+          target/debug/planta entregar verificar target/t3-contexto
+          grep -F '"id": "LOC-RECUO"' target/t3-contexto/Projecto/Normas_MZ.json
+          grep -F '"aprovacao_legal": false' target/t3-contexto/Projecto/Normas_MZ.json
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: mz-complementary-evidence
+          path: |
+            target/contexto-mz.json
+            target/t3-contexto/
