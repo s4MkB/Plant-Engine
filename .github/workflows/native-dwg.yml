@@ -12,12 +12,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: rustup default stable
-      - name: Resolve and record lock
-        run: |
-          cargo generate-lockfile
-          echo BEGIN_PLANTA_LOCK
-          cat Cargo.lock
-          echo END_PLANTA_LOCK
+      - name: Verify locked dependencies
+        run: cargo tree --locked --features dwg
       - run: cargo test --locked --features dwg
       - run: cargo build --locked --features dwg
       - name: Export and roundtrip DWG

@@ -12,13 +12,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: rustup default stable
-      - name: Resolve dependencies and record lock
-        run: |
-          cargo generate-lockfile
-          echo 'BEGIN_PLANTA_LOCK'
-          cat Cargo.lock
-          echo 'END_PLANTA_LOCK'
-          cargo tree --locked -e normal
+      - name: Check locked dependencies
+        run: cargo tree --locked -e normal
       - run: cargo test --locked
       - run: cargo build --release --locked
       - name: Generate interoperability examples
