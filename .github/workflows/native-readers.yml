@@ -45,6 +45,10 @@ jobs:
           done
           target/debug/planta codec-lab container-diff target/corpus-rvt/walls-2019-function.rvt target/corpus-rvt/walls-2019-parameters.rvt > target/native-reports/stream-diff.json
           crates/planta-native-probe/target/debug/planta-native-probe rof-fixture target/native-reports/rof-writer > target/native-reports/rof-writer.json
+          crates/planta-native-probe/target/debug/planta-native-probe records rvt-schema target/corpus-rvt/walls-2019-function.rvt target/native-reports/rvt-schema.json
+          target/debug/planta exemplos/t3.json target/native-t3
+          crates/planta-native-probe/target/debug/planta-native-probe records fragments target/native-t3 target/native-reports/t3-fragments > target/native-reports/t3-fragments-report.json
+          test -s target/native-reports/t3-fragments/manifest.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

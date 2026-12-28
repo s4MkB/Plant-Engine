@@ -1,6 +1,7 @@
 //! Experimental read-only probes. No proprietary writer, no Revit/Archicad SDK.
 mod escritor;
 mod cype;
+mod records;
 use cadmpeg_codec_pln::PlnCodec;
 use cadmpeg_core::decode::InspectOptions;
 use cadmpeg_ir::codec::Codec;
@@ -48,6 +49,10 @@ fn revit(p:&Path)->R<Value>{
 }
 fn main()->R<()>{
     let args:Vec<_>=std::env::args_os().skip(1).collect();
+    if args.first().is_some_and(|a|a=="records"){
+        let r=records::cli(&args[1..])?;
+        serde_json::to_writer_pretty(io::stdout().lock(),&r)?;println!();return Ok(());
+    }
     if args.len()==2&&args[0]=="cype-inventory"{
         let r=cype::inventario(Path::new(&args[1]))?;
         serde_json::to_writer_pretty(io::stdout().lock(),&r)?;println!();return Ok(());
