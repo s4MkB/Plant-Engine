@@ -23,4 +23,4 @@ O proprietário pretende disponibilizar o projecto em código aberto. A licença
 
 ## Estado
 
-A versão inicial compilou no GitHub Actions, com 32 testes aprovados e produção de desenhos. A evolução em Rust está descrita em `evolucao/RUST_GEOMETRIA_V02.md`. Consultar também `evolucao/MATRIZ.md`, `evolucao/ARQUITECTURA.md` e `evolucao/VALIDACAO.md`.
+A versão inicial compilou no GitHub Actions, com 32 testes aprovados e produção de desenhos. A integração de GeoRust passou 43 testes e dois cenários completos de concepção e desenho no run 52349243830. O lockfile desta compilação foi preservado. As alterações posteriores de topologia devem passar o CI bloqueado antes de entrar em main. A evolução em Rust está descrita em `evolucao/RUST_GEOMETRIA_V02.md`. Consultar também `evolucao/MATRIZ.md`, `evolucao/ARQUITECTURA.md` e `evolucao/VALIDACAO.md`.
