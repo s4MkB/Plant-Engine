@@ -1,0 +1,16 @@
+[package]
+name = "planta-native-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+cadmpeg-codec-pln = "=0.7.18"
+cadmpeg-core = "=0.7.18"
+cadmpeg-ir = "=0.7.18"
+rvt = { git = "https://github.com/DrunkOnJava/rvt-rs.git", rev = "1778255ea91bceffb3405e862195b1f26b11435e", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = { version = "=0.10.9", default-features = false }
+
+[workspace]
