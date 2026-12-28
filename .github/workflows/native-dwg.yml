@@ -1,0 +1,33 @@
+name: Rust native DWG interoperability
+on:
+  push:
+    branches: ['dev/rust-dwg-v04']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dwg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup default stable
+      - name: Verify locked dependencies
+        run: cargo tree --locked --features dwg
+      - run: cargo test --locked --features dwg
+      - run: cargo build --locked --features dwg
+      - name: Export and roundtrip DWG
+        run: |
+          target/debug/planta exemplos/t3.json target/t3-dwg
+          for v in 2000 2013 2018; do
+            test -s "target/t3-dwg/CAD/ARQ_N00_DXF_$v.dwg"
+            test -s "target/t3-dwg/CAD/EST_N00_DXF_$v.dwg"
+            test -s "target/t3-dwg/CAD/FUND_DXF_$v.dwg"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-dwg-validation
+          path: |
+            Cargo.lock
+            target/t3-dwg/

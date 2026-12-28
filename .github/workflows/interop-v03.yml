@@ -1,0 +1,40 @@
+name: Interoperability Rust v03
+on:
+  push:
+    branches: ['dev/rust-interop-v03']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  interop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup default stable
+      - name: Check locked dependencies
+        run: cargo tree --locked -e normal
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - name: Generate interoperability examples
+        run: |
+          target/release/planta exemplos/t3.json target/t3
+          target/release/planta exemplos/duplex.json target/duplex
+          target/release/planta conceber exemplos/concepcao_irregular.json target/irregular
+          target/release/planta target/irregular/alternativa-01.json target/entrega-irregular
+          for d in target/t3 target/duplex target/entrega-irregular; do
+            test -s "$d/Modelo_IFC2X3.ifc"
+            test -s "$d/Modelo_IFC4.ifc"
+            test -s "$d/CAD/interoperabilidade.json"
+            test -s "$d/CAD/ARQ_N00_DXF_2000.dxf"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: planta-interop-v03
+          path: |
+            Cargo.lock
+            target/release/planta
+            target/t3/
+            target/duplex/
+            target/entrega-irregular/

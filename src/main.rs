@@ -4,6 +4,11 @@ mod geometria_v2;
 mod layout;
 mod site;
 mod topologia;
+mod cad;
+#[cfg(feature = "dwg")]
+mod dwg;
+mod codec_lab;
+mod nativos;
 mod electrica;
 mod hidraulica;
 mod casa3d;
@@ -53,6 +58,9 @@ struct Projecto {
     clima: clima::Clima,
     #[serde(default)]
     estilo: String,
+    /// Persistent project UUID (optional, recommended for BIM revisions).
+    #[serde(default)]
+    id_bim: Option<String>,
     /// pisos acima do rés-do-chão
     #[serde(default)]
     pisos: Vec<Piso>,
@@ -133,6 +141,7 @@ fn exterior(p: &Projecto, i: usize, s: (f64, f64, f64, f64)) -> bool {
 fn validar_tudo(p: &Projecto) -> Vec<String> {
     let pisos = p.pisos_todos();
     let mut e = site::validar_projecto(p);
+    if p.id_bim.as_ref().is_some_and(|s|uuid::Uuid::parse_str(s).is_err()) { e.push("id_bim deve ser um UUID válido".into()); }
     if !p.estilo.is_empty() && !biblioteca::ESTILOS.iter().any(|x| x.id == p.estilo) { e.push(format!("estilo \"{}\" não existe na biblioteca", p.estilo)); }
     for q in &pisos {
         for (porta, t) in q.portas.iter().map(|v| (true, &v.tipo)).chain(q.janelas.iter().map(|v| (false, &v.tipo))) {
@@ -315,6 +324,14 @@ fn desenhar(p: &Projecto) -> String {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    if args.get(1).is_some_and(|v|v=="codec-lab") {
+        if let Err(e)=codec_lab::cli(&args[2..]){eprintln!("erro: {e}");std::process::exit(2);}
+        return;
+    }
+    if args.get(1).is_some_and(|v|v=="nativo") {
+        if let Err(e)=nativos::cli(&args[2..]){eprintln!("erro: {e}");std::process::exit(2);}
+        return;
+    }
     if args.len() == 4 && args[1] == "conceber" {
         if let Err(e) = layout::executar(&args[2], &args[3]) { eprintln!("erro: {e}"); std::process::exit(2); }
         return;
@@ -427,7 +444,15 @@ fn gerar(p: &Projecto, origem: &std::path::Path, pasta: &std::path::Path) -> sai
     let solo = &p.estrutura.solo;
     if !solo.is_empty() && estrutura::tensao_presumida(solo).is_none() { return Err(format!("solo \"{solo}\" desconhecido").into()); }
     let est = estrutura::calcular(p);
-    std::fs::write(pasta.join("Modelo.ifc"), ifc::exportar(p, &est))?;
+    let f4=ifc::exportar(p,&est,ifc::Esquema::Ifc4);
+    let f23=ifc::exportar(p,&est,ifc::Esquema::Ifc2x3);
+    ifc::validar_step(&f4,ifc::Esquema::Ifc4)?;
+    ifc::validar_step(&f23,ifc::Esquema::Ifc2x3)?;
+    std::fs::write(pasta.join("Modelo.ifc"), &f4)?;
+    std::fs::write(pasta.join("Modelo_IFC4.ifc"), &f4)?;
+    std::fs::write(pasta.join("Modelo_IFC2X3.ifc"), &f23)?;
+    cad::exportar(p,&est,&pasta.join("CAD"))?;
+    nativos::exportar_estrutura(p,&est,pasta)?;
     let estruturais = estrutura::folhas(p, &est);
     for (nome, svg) in &estruturais { saida::folha(&fontes, pasta, nome, svg, 1.0)?; }
     let pormenores = armaduras::pormenores(&p.nome, &est);

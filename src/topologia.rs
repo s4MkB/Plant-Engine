@@ -19,14 +19,14 @@ impl Eixo {
 struct Aresta{lo:i64,hi:i64,dono:usize}
 struct Abertura{eixo:Eixo,lo:i64,hi:i64,dono:usize,id:String,tipo:&'static str}
 #[derive(Serialize)]
-struct VaoTrecho{id:String,tipo:&'static str,de:f64,ate:f64}
+pub(crate) struct VaoTrecho{pub id:String,pub tipo:&'static str,pub de:f64,pub ate:f64}
 #[derive(Serialize)]
-struct Parede{
-    id:String,inicio:[f64;2],fim:[f64;2],comprimento_m:f64,
-    divisoes:Vec<String>,classificacao:&'static str,aberturas:Vec<VaoTrecho>,
+pub(crate) struct Parede{
+    pub id:String,pub inicio:[f64;2],pub fim:[f64;2],pub comprimento_m:f64,
+    pub divisoes:Vec<String>,pub classificacao:&'static str,pub aberturas:Vec<VaoTrecho>,
 }
 #[derive(Serialize)]
-struct Piso{nivel:usize,segmentos:Vec<Parede>,avisos:Vec<String>}
+pub(crate) struct Piso{pub nivel:usize,pub segmentos:Vec<Parede>,pub avisos:Vec<String>}
 #[derive(Serialize)]
 struct Modelo{versao:&'static str,unidade:&'static str,pisos:Vec<Piso>}
 fn abrir(d:&Divisao,dono:usize,lado:&str,pos:f64,larg:f64,id:String,tipo:&'static str)->Result<Abertura,String>{
@@ -38,7 +38,7 @@ fn abrir(d:&Divisao,dono:usize,lado:&str,pos:f64,larg:f64,id:String,tipo:&'stati
     if hi<=lo{return Err(format!("Vão {id} de comprimento nulo"));}
     Ok(Abertura{eixo,lo,hi,dono,id,tipo})
 }
-fn piso(p:&Projecto)->Result<Piso,String>{
+pub(crate) fn piso(p:&Projecto)->Result<Piso,String>{
     let mut grupos:BTreeMap<Eixo,Vec<Aresta>>=BTreeMap::new();
     for (i,d) in p.divisoes.iter().enumerate(){
         let (x0,y0,x1,y1)=(q(d.x)?,q(d.y)?,q(d.x+d.l)?,q(d.y+d.p)?);
