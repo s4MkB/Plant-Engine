@@ -20,6 +20,7 @@ jobs:
           target/debug/planta normas-mz catalogo > target/catalogo-mz.json
           target/debug/planta engenharia agua-mz exemplos/engenharia_agua.json target/agua-mz.json
           target/debug/planta normas-mz saneamento exemplos/saneamento_mz.json target/saneamento-mz.json
+          target/debug/planta normas-mz incendio exemplos/incendio_mz.json target/incendio-mz.json
           target/debug/planta entregar exemplos/t3.json target/mz-t3 20 2024 2024.f
           target/debug/planta entregar verificar target/mz-t3
           target/debug/planta entregar exemplos/t3_eurocodigo.json target/mz-ec 28 2026 2026
@@ -37,3 +38,4 @@ jobs:
             target/catalogo-mz.json
             target/agua-mz.json
             target/saneamento-mz.json
+            target/incendio-mz.json

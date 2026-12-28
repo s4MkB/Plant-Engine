@@ -8,6 +8,7 @@ use std::{fs,path::Path};
 type R<T>=Result<T,Box<dyn std::error::Error>>;
 const CATALOG:&str=include_str!("../normas/mz/catalogo.json");
 const EPS:f64=1e-8;
+#[path="normas_mz_seguranca.rs"]mod seguranca;
 #[derive(Serialize,Clone,Debug)]struct Check{
     id:&'static str,source:&'static str,article:&'static str,object:String,status:&'static str,
     observed:Option<f64>,minimum:Option<f64>,maximum:Option<f64>,unit:&'static str,detail:String,
@@ -20,10 +21,12 @@ fn pending(id:&'static str,source:&'static str,article:&'static str,obj:impl Int
     Check{id,source,article,object:obj.into(),status:"revisao_necessaria",observed:None,minimum:None,maximum:None,unit:"",detail:detail.into()}
 }
 fn report(checks:Vec<Check>)->Value{
+    let recommendations=checks.iter().filter(|c|c.status=="fora_da_recomendacao").count();
+    let estimates=checks.iter().filter(|c|c.status.starts_with("estimativa_")).count();
     let failed=checks.iter().filter(|c|matches!(c.status,"fora_do_criterio"|"dados_invalidos")).count();
     let pending=checks.iter().filter(|c|c.status=="revisao_necessaria").count();
     let passed=checks.iter().filter(|c|c.status=="criterio_satisfeito").count();
-    json!({"schema":"planta.mz.checks/1","jurisdicao":"MZ","data_catalogo":"2026-12-28","estado":"estudo_previo_nao_certificado","aprovacao_legal":false,"counts":{"fora_do_criterio":failed,"revisao_necessaria":pending,"criterio_satisfeito":passed},"checks":checks})
+    json!({"schema":"planta.mz.checks/1","jurisdicao":"MZ","data_catalogo":"2026-12-28","estado":"estudo_previo_nao_certificado","aprovacao_legal":false,"counts":{"fora_do_criterio":failed,"revisao_necessaria":pending,"criterio_satisfeito":passed,"fora_da_recomendacao":recommendations,"estimativas":estimates},"checks":checks})
 }
 fn arquitectura(p:&Projecto,c:&mut Vec<Check>){
     let floors=p.pisos_todos();
@@ -100,7 +103,7 @@ pub(crate) fn exportar(p:&Projecto,e:&Estrutura,q:&[Vec<Circuito>],dir:&Path)->R
         ("HID-DRENAGEM","MZ-D15-2004","90,110,154–155","Separar pluviais e domésticas, verificar ramais; usar normas-mz saneamento para dados explícitos."),
         ("HID-DOC","MZ-D15-2004","248–251,256","Memória, cálculos, plantas/cortes, estimativa, escala e carimbo, assinatura/declaração; verificar peça por peça."),
         ("HID-PUBLICA","MZ-D98-2024","âmbito","Redes públicas: não aplicar tabelas D30/2003 revogado; texto técnico D98/2024 ainda por implementar."),
-        ("INCENDIO","MZ-D23-2024","âmbito","Classificação de utilização, risco, evacuação, compartimentação, equipamentos, segurança e parecer: texto integral necessário."),
+        ("INCENDIO","MZ-D23-2024","âmbito","Usar normas-mz incendio para dados exteriores e de sinalização explícitos. Classificação, evacuação, compartimentação, instalações técnicas e parecer ainda exigem projecto específico."),
         ("ACESSIBILIDADE","MZ-L10-2024","âmbito","Verificar regulamento aplicável, circulação, rampas, sanitários, sinalização; D53/2008 e alterações por confirmar."),
         ("URBANISMO","MZ-TERRITORIO","plano local","DUAT, cadastro, alinhamento, licença, uso do solo, índices e recuos municipais confirmados por autoridade."),
         ("RISCOS","MZ-DM122-2021","âmbito escolar","Verificar riscos locais de ciclones, inundações e sismos; directrizes escolares só quando aplicáveis."),
@@ -112,6 +115,8 @@ pub(crate) fn exportar(p:&Projecto,e:&Estrutura,q:&[Vec<Circuito>],dir:&Path)->R
     for (field,v) in [("proprietario",&p.identificacao.dono),("local",&p.identificacao.local),("projectista",&p.identificacao.projectista),("calculista",&p.identificacao.calculista),("tecnico",&p.identificacao.tecnico)]{
         if v.trim().is_empty(){c.push(pending("DOC-CAMPO","MZ-D15-2004","250(3)",field,"Campo de identificação não preenchido."));}
     }
+    seguranca::checklist_electrica(&mut c);
+    for x in &mut c { if x.id.contains("PROXY") { x.status=if x.status=="criterio_satisfeito"{"estimativa_dentro_criterio"}else{"estimativa_fora_criterio"}; } }
     let mut csv="regra;fonte;artigo;objecto;estado;valor;min;max;unidade;observacao\n".to_string();
     let esc=|s:&str|format!("\"{}\"",s.replace('"',"\"\"").replace(['\r','\n']," "));
     let num=|v:Option<f64>|v.map(|x|format!("{x:.8}")).unwrap_or_default();
@@ -165,7 +170,8 @@ pub(crate) fn cli(a:&[String])->R<()>{
     match a{
         [cmd] if cmd=="catalogo"=>{println!("{CATALOG}");Ok(())},
         [cmd,input,output] if cmd=="saneamento"=>{let m:Drainage=serde_json::from_slice(&fs::read(input)?)?;let v=drainage(&m)?;let mut f=fs::OpenOptions::new().create_new(true).write(true).open(output)?;serde_json::to_writer_pretty(&mut f,&v)?;Ok(())},
-        _=>Err("uso: planta normas-mz catalogo | planta normas-mz saneamento MODELO.json RESULTADO.json".into())
+        [cmd,input,output] if cmd=="incendio"=>{let m=serde_json::from_slice(&fs::read(input)?)?;let v=seguranca::incendio(&m)?;let mut f=fs::OpenOptions::new().create_new(true).write(true).open(output)?;serde_json::to_writer_pretty(&mut f,&v)?;Ok(())},
+        _=>Err("uso: planta normas-mz catalogo | planta normas-mz saneamento MODELO.json RESULTADO.json | planta normas-mz incendio MODELO.json RESULTADO.json".into())
     }
 }
 #[cfg(test)]mod tests{
