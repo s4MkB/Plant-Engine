@@ -9,15 +9,16 @@ const BLOCK:usize=4096;
 const MAX_RANGES:usize=128;
 #[derive(Debug,PartialEq,Eq,Serialize)]
 #[serde(rename_all="snake_case")]
-enum Familia{Dwg,Cfb,Zip,Step,Desconhecida}
+enum Familia{Dwg,Cfb,Zip,Step,PlnRof,Desconhecida}
 fn familia(b:&[u8])->Familia{
     if b.len()>=6&&matches!(&b[..6],b"AC1009"|b"AC1012"|b"AC1014"|b"AC1015"|b"AC1018"|b"AC1021"|b"AC1024"|b"AC1027"|b"AC1032"){Familia::Dwg}
     else if b.starts_with(&[0xd0,0xcf,0x11,0xe0,0xa1,0xb1,0x1a,0xe1]){Familia::Cfb}
     else if b.starts_with(b"PK\x03\x04")||b.starts_with(b"PK\x05\x06"){Familia::Zip}
     else if b.starts_with(b"ISO-10303-21;"){Familia::Step}
+    else if b.starts_with(b"ROF FDB "){Familia::PlnRof}
     else{Familia::Desconhecida}
 }
-fn ler(p:&Path)->R<Vec<u8>>{
+pub(crate) fn ler(p:&Path)->R<Vec<u8>>{
     let f=File::open(p)?;
     let m=f.metadata()?;
     if !m.is_file()||m.len()>MAX_BYTES{return Err("Amostra deve ser ficheiro regular até 128 MiB".into());}
@@ -57,9 +58,11 @@ fn comparar(a:&[u8],b:&[u8])->Comparacao{
 }
 pub(crate) fn cli(args:&[String])->R<()>{
     match args{
+        [cmd,p] if cmd=="container"=>{serde_json::to_writer_pretty(io::stdout().lock(),&crate::codec_container::inventariar(&ler(Path::new(p))?)?)?;println!();Ok(())},
+        [cmd,a,b] if cmd=="container-diff"=>{serde_json::to_writer_pretty(io::stdout().lock(),&crate::codec_container::comparar(&ler(Path::new(a))?,&ler(Path::new(b))?)?)?;println!();Ok(())},
         [cmd,p] if cmd=="inspect"=>{serde_json::to_writer_pretty(io::stdout().lock(),&inspeccionar(&ler(Path::new(p))?))?;println!();Ok(())},
         [cmd,a,b] if cmd=="diff"=>{serde_json::to_writer_pretty(io::stdout().lock(),&comparar(&ler(Path::new(a))?,&ler(Path::new(b))?))?;println!();Ok(())},
-        _=>Err("uso: planta codec-lab inspect FICHEIRO | planta codec-lab diff AMOSTRA_A AMOSTRA_B".into())
+        _=>Err("uso: planta codec-lab inspect FICHEIRO | planta codec-lab diff AMOSTRA_A AMOSTRA_B | planta codec-lab container FICHEIRO | planta codec-lab container-diff A B".into())
     }
 }
 #[cfg(test)]
@@ -71,6 +74,7 @@ mod tests{
         assert_eq!(familia(&[0xd0,0xcf,0x11,0xe0,0xa1,0xb1,0x1a,0xe1]),Familia::Cfb);
         assert_eq!(familia(b"ISO-10303-21;"),Familia::Step);
         assert_eq!(familia(b"PLN"),Familia::Desconhecida);
+        assert_eq!(familia(b"ROF FDB "),Familia::PlnRof);
         assert_eq!(familia(&[]),Familia::Desconhecida);
     }
     #[test]fn diferencas_precisas(){

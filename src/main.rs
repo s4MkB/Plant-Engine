@@ -8,6 +8,7 @@ mod cad;
 #[cfg(feature = "dwg")]
 mod dwg;
 mod codec_lab;
+mod codec_container;
 mod nativos;
 mod electrica;
 mod hidraulica;
