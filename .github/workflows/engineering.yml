@@ -1,0 +1,37 @@
+name: Engineering core acceptance
+on:
+  push:
+    branches: [dev/engineering-core]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  engineering:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup default stable
+      - run: cargo test --locked --features dwg
+      - run: cargo build --locked --features dwg
+      - name: Generate and verify integrated models
+        run: |
+          set -eu
+          target/debug/planta entregar exemplos/t3.json target/t3-eng 20 2024 2024.f
+          target/debug/planta entregar verificar target/t3-eng
+          target/debug/planta entregar exemplos/duplex.json target/duplex-eng 28 2026 2026
+          target/debug/planta entregar verificar target/duplex-eng
+          for d in target/t3-eng target/duplex-eng; do
+            grep -F '"estado": "diagnostico_peso_proprio_barras"' "$d/Projecto/Analise_espacial.json"
+            target/debug/planta fem3d "$d/Projecto/Modelo_analitico.json" "$d/fem-verificacao.json"
+            test -s "$d/Projecto/Coordenacao.json"
+            test -s "$d/Projecto/Quantidades_geometricas.csv"
+          done
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: engineering-core-validated
+          path: |
+            target/debug/planta
+            target/t3-eng/
+            target/duplex-eng/

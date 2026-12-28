@@ -11,6 +11,8 @@ mod codec_lab;
 mod codec_container;
 mod nativos;
 mod entrega;
+mod fem3d;
+mod coordenacao;
 mod electrica;
 mod hidraulica;
 mod casa3d;
@@ -326,6 +328,10 @@ fn desenhar(p: &Projecto) -> String {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    if args.get(1).is_some_and(|v|v=="fem3d") {
+        if let Err(e)=fem3d::cli(&args[2..]){eprintln!("erro: {e}");std::process::exit(2);}
+        return;
+    }
     if args.get(1).is_some_and(|v|v=="entregar") {
         if let Err(e)=entrega::cli(&args[2..]){eprintln!("erro: {e}");std::process::exit(2);}
         return;
@@ -459,6 +465,8 @@ fn gerar(p: &Projecto, origem: &std::path::Path, pasta: &std::path::Path) -> sai
     std::fs::write(pasta.join("Modelo_IFC2X3.ifc"), &f23)?;
     cad::exportar(p,&est,&pasta.join("CAD"))?;
     nativos::exportar_estrutura(p,&est,pasta)?;
+    fem3d::exportar(&est,pasta)?;
+    coordenacao::exportar(p,&est,pasta)?;
     let estruturais = estrutura::folhas(p, &est);
     for (nome, svg) in &estruturais { saida::folha(&fontes, pasta, nome, svg, 1.0)?; }
     let pormenores = armaduras::pormenores(&p.nome, &est);

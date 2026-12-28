@@ -54,3 +54,7 @@ planta entregar verificar entrega
 ```
 
 Uma pasta exclusiva contém o projecto, desenhos, IFC2x3/IFC4, DXF/DWG, dados estruturais e quatro trabalhos de conversão (Archicad, Revit arquitectura e estrutura, CYPECAD), mais inventário SHA-256. O comando verificar comprova a integridade dos ficheiros originais, não a sua validade profissional. A ausência de `manifest.json` ou presença de `FALHA.txt` significa entrega incompleta. Os trabalhos não são PLN/RVT/CYP nativos. Nenhum escritor integral destes três formatos foi demonstrado; os codecs de investigação são opcionais, não uma solução de produção.
+
+## Análise espacial e coordenação
+
+`planta fem3d MODELO.json RESULTADO.json` resolve pórticos espaciais elásticos lineares, 6 GDL por nó, com cargas nodais e uniformes por barra, apoios por GDL e verificação de equilíbrio. A entrega gera `Modelo_analitico.json` e `Analise_espacial.json` (apenas diagnóstico de peso próprio de pilares/vigas, não substitui dimensionamento). Gera também `Coordenacao.json` (interferências XY de pilares/vãos) e `Quantidades_geometricas.csv` (eixos, vãos, áreas úteis). Não certifica FEM avançado, MEP ou formatos proprietários. Ver `evolucao/ENGENHARIA_ESPACIAL.md`.
