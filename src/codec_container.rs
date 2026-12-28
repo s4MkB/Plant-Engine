@@ -89,8 +89,8 @@ pub(crate) fn comparar(a:&[u8],b:&[u8])->R<Diferenca>{
     let a=inventariar(a)?;let b=inventariar(b)?;
     if a.contentor!=b.contentor{return Err("Comparar contentores da mesma família".into());}
     let mut mapa:BTreeMap<String,(Option<Item>,Option<Item>)>=BTreeMap::new();
-    for i in a.itens{mapa.entry(i.caminho.clone()).or_default().0=Some(i);}
-    for i in b.itens{mapa.entry(i.caminho.clone()).or_default().1=Some(i);}
+    for i in a.itens{let key=i.caminho.clone();mapa.entry(key).or_default().0=Some(i);}
+    for i in b.itens{let key=i.caminho.clone();mapa.entry(key).or_default().1=Some(i);}
     let mut iguais=0;let mut nao=0;let mut mudancas=Vec::new();
     for (caminho,(antes,depois)) in mapa{
         let estado=match (&antes,&depois){

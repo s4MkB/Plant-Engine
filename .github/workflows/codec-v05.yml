@@ -12,13 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: rustup default stable
-      - name: Resolve dependencies and record exact lock
-        run: |
-          cargo update --workspace
-          echo 'BEGIN_PLANTA_LOCK'
-          cat Cargo.lock
-          echo 'END_PLANTA_LOCK'
-          cargo tree --locked -e normal
+      - run: cargo tree --locked -e normal
       - run: cargo test --locked --features dwg
       - run: cargo build --locked --features dwg
       - uses: actions/upload-artifact@v4
