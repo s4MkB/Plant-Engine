@@ -13,6 +13,7 @@ mod nativos;
 mod entrega;
 mod fem3d;
 mod coordenacao;
+mod redes;
 mod electrica;
 mod hidraulica;
 mod casa3d;
@@ -328,6 +329,10 @@ fn desenhar(p: &Projecto) -> String {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    if args.get(1).is_some_and(|v|v=="engenharia") {
+        if let Err(e)=redes::cli(&args[2..]){eprintln!("erro: {e}");std::process::exit(2);}
+        return;
+    }
     if args.get(1).is_some_and(|v|v=="fem3d") {
         if let Err(e)=fem3d::cli(&args[2..]){eprintln!("erro: {e}");std::process::exit(2);}
         return;

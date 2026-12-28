@@ -21,6 +21,8 @@ jobs:
           target/debug/planta entregar verificar target/t3-eng
           target/debug/planta entregar exemplos/duplex.json target/duplex-eng 28 2026 2026
           target/debug/planta entregar verificar target/duplex-eng
+          target/debug/planta engenharia electricidade exemplos/engenharia_dc.json target/dc-result.json
+          target/debug/planta engenharia agua exemplos/engenharia_agua.json target/water-result.json
           for d in target/t3-eng target/duplex-eng; do
             grep -F '"estado": "diagnostico_peso_proprio_barras"' "$d/Projecto/Analise_espacial.json"
             target/debug/planta fem3d "$d/Projecto/Modelo_analitico.json" "$d/fem-verificacao.json"
@@ -35,3 +37,5 @@ jobs:
             target/debug/planta
             target/t3-eng/
             target/duplex-eng/
+            target/dc-result.json
+            target/water-result.json

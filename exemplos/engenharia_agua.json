@@ -1,0 +1,30 @@
+{
+  "nodes": [
+    {
+      "id": "fonte",
+      "elevation_m": 0,
+      "demand_m3_s": 0
+    },
+    {
+      "id": "consumo",
+      "elevation_m": 2,
+      "demand_m3_s": 0.0003,
+      "min_pressure_head_m": 10
+    }
+  ],
+  "pipes": [
+    {
+      "id": "T1",
+      "a": 0,
+      "b": 1,
+      "length_m": 10,
+      "diameter_m": 0.05,
+      "roughness_m": 0.00001,
+      "minor_k": 1
+    }
+  ],
+  "source": 0,
+  "source_head_m": 20,
+  "kinematic_viscosity_m2_s": 0.000001,
+  "density_kg_m3": 998
+}
