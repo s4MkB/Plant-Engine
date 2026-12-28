@@ -1,0 +1,30 @@
+{
+  "nodes": [
+    {
+      "id": "fonte",
+      "voltage_v": 12
+    },
+    {
+      "id": "no",
+      "voltage_v": null
+    },
+    {
+      "id": "referencia",
+      "voltage_v": 0
+    }
+  ],
+  "resistors": [
+    {
+      "id": "R1",
+      "a": 0,
+      "b": 1,
+      "resistance_ohm": 2
+    },
+    {
+      "id": "R2",
+      "a": 1,
+      "b": 2,
+      "resistance_ohm": 4
+    }
+  ]
+}
