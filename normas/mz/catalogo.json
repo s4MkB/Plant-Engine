@@ -1,0 +1,255 @@
+{
+  "schema": "planta.mz.sources/1",
+  "checked_on": "2026-12-28",
+  "scope": "Inventário de fontes; não certificado de vigência. Origem, aplicabilidade e implementação são distintas.",
+  "sources": [
+    {
+      "id": "MZ-REGEU",
+      "area": "arquitectura",
+      "title": "REGEU — Decreto Legislativo 1976/1960",
+      "evidence": "texto_secundario_requer_conferencia",
+      "url": "https://arquiv.org/norm/Mo%C3%A7ambique/REGEU",
+      "note": "Arts. 25–34, 46–59; regras residenciais correntes; excepções e alterações por confirmar."
+    },
+    {
+      "id": "PT-RSA",
+      "area": "estruturas",
+      "title": "RSA — DL 235/83, 31 Maio (Portugal)",
+      "evidence": "referencia_tecnica_uso_local_documentado",
+      "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/235-1983-451672",
+      "note": "Uso em cadernos de encargos MZ; adopção geral como lei MZ não confirmada. Não importar mapas portugueses."
+    },
+    {
+      "id": "PT-REBAP",
+      "area": "estruturas",
+      "title": "REBAP — DL 349-C/83, 30 Julho (Portugal)",
+      "evidence": "referencia_tecnica_uso_local_documentado",
+      "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/349-c-1983-435595",
+      "note": "Perfil legado B25/A400; revogação parcial em Portugal não resolve vigência em MZ."
+    },
+    {
+      "id": "MZ-USO-RSA-REBAP",
+      "area": "estruturas",
+      "title": "Caderno de encargos público, referência RSA e REBAP",
+      "evidence": "evidencia_de_pratica_nao_adopcao_legal",
+      "url": "https://ufsa.gov.mz/includes/Baixar_cad_enc.php?REFERENCIA=N%C2%BA5%2F04I020041%2FSDF%2FUGEA%2FLoCAL%2FCP%2F024",
+      "note": "Secção 4.1; referência contratual, não prova de obrigatoriedade geral."
+    },
+    {
+      "id": "EN-EC",
+      "area": "estruturas",
+      "title": "EN 1990–1999 (Eurocódigos)",
+      "evidence": "familia_complementar_sem_anexo_mz_confirmado",
+      "url": "https://eurocodes.jrc.ec.europa.eu/",
+      "note": "Manter família separada; versões e parâmetros locais a confirmar; perfil existente EC0/1/2 parcial."
+    },
+    {
+      "id": "MZ-D15-2004",
+      "area": "hidraulica",
+      "title": "Decreto 15/2004, 15 Julho — sistemas prediais de água e drenagem",
+      "evidence": "texto_boletim_consultado",
+      "url": "https://www.aquashare.org.mz/wp-content/uploads/2022/06/Decreto_15_2004-Regulamento-de-sistemas-prediais-de-distribuicao-de-agua-e-drenagem-de-aguas-residuais.pdf",
+      "note": "Arts. 3,4,13,20,23,87,90,110,154,155,248–251,256–258. Verificar alterações posteriores."
+    },
+    {
+      "id": "MZ-L9-2024",
+      "area": "hidraulica",
+      "title": "Lei 9/2024, 7 Junho — serviço público de abastecimento de água e saneamento",
+      "evidence": "sumario_oficial",
+      "url": "https://www.inm.gov.mz/pt-br/node/19130",
+      "note": "Enquadramento sectorial."
+    },
+    {
+      "id": "MZ-D98-2024",
+      "area": "hidraulica",
+      "title": "Decreto 98/2024, 30 Dezembro — sistemas públicos de água e drenagem",
+      "evidence": "sumario_oficial",
+      "url": "https://inm.gov.mz/pt-br/content/conselho-de-ministros-suplemento-n%C2%BA-19-de-301224-pag-5334-929-1004-br-n%C2%BA-251-boletim-da",
+      "note": "Revoga Decreto 30/2003; tabelas e artigos técnicos ainda por transcrever."
+    },
+    {
+      "id": "MZ-L12-2022",
+      "area": "electricidade",
+      "title": "Lei 12/2022, 11 Julho — Electricidade",
+      "evidence": "fonte_oficial",
+      "url": "https://mireme.gov.mz/documento/lei-da-electricidade-12-2022-de-11-de-julho/",
+      "note": "Revoga Lei 21/97."
+    },
+    {
+      "id": "MZ-D60-2021",
+      "area": "electricidade",
+      "title": "Decreto 60/2021, 18 Agosto — licenças de instalações eléctricas",
+      "evidence": "texto_oficial_consultado",
+      "url": "https://mireme.gov.mz/wp-content/uploads/2026/04/Decreto-60_2021.pdf",
+      "note": "Revoga D10/2020. Determinar categoria e regime de licenciamento."
+    },
+    {
+      "id": "MZ-D51-2013",
+      "area": "electricidade",
+      "title": "Decreto 51/2013, 13 Setembro — competências dos técnicos de instalações particulares",
+      "evidence": "texto_boletim_consultado",
+      "url": "https://arene.org.mz/wp-content/uploads/2022/08/regulamento-do-tecnico-responsavel-das-instalacoes-electricas.pdf",
+      "note": "Arts. 22–24: ensaios, inspecção, ficha de execução e termo; não inferir habilitação profissional."
+    },
+    {
+      "id": "MZ-D67-2011",
+      "area": "electricidade",
+      "title": "Decreto 67/2011, 21 Dezembro — segurança de redes de distribuição BT",
+      "evidence": "texto_oficial_identificado",
+      "url": "https://mireme.gov.mz/wp-content/uploads/2026/04/REGULAMENTO-DE-SEGURANCA-BAIXA-TENSAO0001.pdf",
+      "note": "Âmbito redes de distribuição; não confundir com instalações prediais interiores."
+    },
+    {
+      "id": "MZ-D66-2011",
+      "area": "electricidade",
+      "title": "Decreto 66/2011 — subestações e postos de transformação",
+      "evidence": "catalogo_oficial",
+      "url": "https://mireme.gov.mz/documentos/legislacao/",
+      "note": "Aplicar apenas quando o âmbito incluir estes equipamentos."
+    },
+    {
+      "id": "MZ-DM184-2014",
+      "area": "electricidade",
+      "title": "Diploma Ministerial 184/2014 — Código da Rede Eléctrica Nacional",
+      "evidence": "catalogo_oficial",
+      "url": "https://arene.org.mz/electricidade/legislacao/",
+      "note": "Interface com rede; requisitos EDM a confirmar."
+    },
+    {
+      "id": "MZ-ARENE3-2022",
+      "area": "electricidade",
+      "title": "Resolução Normativa 3/ARENE/2022 — normas técnicas e segurança",
+      "evidence": "catalogo_oficial",
+      "url": "https://arene.org.mz/electricidade/legislacao/",
+      "note": "Verificar campo de aplicação, nomeadamente fora da rede."
+    },
+    {
+      "id": "PT-RTIEBT",
+      "area": "electricidade",
+      "title": "RTIEBT — Portaria 949-A/2006 (Portugal)",
+      "evidence": "referencia_complementar",
+      "url": "https://diariodarepublica.pt/",
+      "note": "Perfil legado de cálculo; não confirmado como lei nacional."
+    },
+    {
+      "id": "BR-NBR5410",
+      "area": "electricidade",
+      "title": "NBR 5410 (Brasil)",
+      "evidence": "referencia_complementar",
+      "url": "https://www.abntcatalogo.com.br/",
+      "note": "Critérios legados de tomadas; não confirmado como NM."
+    },
+    {
+      "id": "MZ-D23-2024",
+      "area": "incendio",
+      "title": "Decreto 23/2024, 22 Abril — protecção contra incêndios em edifícios e recintos",
+      "evidence": "texto_boletim_consultado",
+      "url": "https://content.anep.gov.mz/public/legislations/Decreto%2023-2024%20de%2022%20de%20Abril%20-%20Regulamento%20de%20Protecc%CC%A7a%CC%83o%20contra%20Incendios.pdf",
+      "note": "Arts. 2, 7, 12, 19–22, 114–117 consultados; implementação parcial de acessos e sinalização."
+    },
+    {
+      "id": "MZ-L10-2024",
+      "area": "acessibilidade",
+      "title": "Lei 10/2024, 7 Junho — direitos da pessoa com deficiência",
+      "evidence": "sumario_oficial",
+      "url": "https://www.inm.gov.mz/pt-br/node/19130",
+      "note": "Verificar regulamentação actual e articulação com D53/2008."
+    },
+    {
+      "id": "MZ-D53-2008",
+      "area": "acessibilidade",
+      "title": "Decreto 53/2008 — dispositivos técnicos de acessibilidade",
+      "evidence": "referencia_a_confirmar",
+      "url": "https://www.inm.gov.mz/",
+      "note": "Obter texto oficial actualizado; não aplicar valores de cópia secundária automaticamente."
+    },
+    {
+      "id": "MZ-ORD08-2023",
+      "area": "responsabilidade",
+      "title": "Regulamento 08/OrdEM/2023 — actos de engenharia",
+      "evidence": "publicacao_identificada",
+      "url": "https://ordeng.org.mz/actos-de-engenharia/",
+      "note": "Arts. 3–4 e grelha por especialidade; credenciação e responsabilidade humana."
+    },
+    {
+      "id": "MZ-L16-2002",
+      "area": "responsabilidade",
+      "title": "Lei 16/2002, 26 Junho — OrdEM",
+      "evidence": "referenciada_no_regulamento_ordem",
+      "url": "https://ordeng.org.mz/actos-de-engenharia/",
+      "note": "Revisões posteriores a confirmar."
+    },
+    {
+      "id": "MZ-D8-2022",
+      "area": "normalizacao",
+      "title": "Decreto 8/2022, 14 Março — normalização e avaliação da conformidade",
+      "evidence": "sumario_oficial",
+      "url": "https://inm.gov.mz/pt-br/content/conselho-de-ministros-br-n%C2%BA-50-de-140322-boletim-da-rep%C3%BAblica-i-serie-p%C3%A1g-345",
+      "note": "NM e regulamentos técnicos; confirmar edição e obrigatoriedade específica."
+    },
+    {
+      "id": "MZ-NM352-353",
+      "area": "documentacao",
+      "title": "NM 352 e NM 353 — actividades técnicas de projecto",
+      "evidence": "referencia_em_guiao_governamental",
+      "url": "https://pdul.gov.mz/layout/set/print/content/download/389/2067/version/1/file/Gui%C3%A3o%2Bde%2BQualidade%2Bprojectos%2Bde%2Binfra-estruturas.pdf",
+      "note": "Obter texto INNOQ e confirmar edição."
+    },
+    {
+      "id": "MZ-NM231",
+      "area": "documentacao",
+      "title": "NM 231 — manual de operação, uso e manutenção",
+      "evidence": "referencia_em_guiao_governamental",
+      "url": "https://pdul.gov.mz/layout/set/print/content/download/389/2067/version/1/file/Gui%C3%A3o%2Bde%2BQualidade%2Bprojectos%2Bde%2Binfra-estruturas.pdf",
+      "note": "Texto integral e edição pendentes."
+    },
+    {
+      "id": "MZ-NM39",
+      "area": "simbologia",
+      "title": "NM 39:2007 — símbolos eléctricos para esquemas arquitecturais",
+      "evidence": "catalogo_secundario_a_confirmar",
+      "url": "https://www.studocu.com/row/document/universite-mouloud-mammeri-de-tizi-ouzou/chimie-organique/catalogo-de-normas-tecnicas-mocambicanas-innoq-2024/135895392",
+      "note": "Não declarar símbolos actuais conformes; obter edição autorizada INNOQ."
+    },
+    {
+      "id": "MZ-NM66-67",
+      "area": "simbologia",
+      "title": "NM 66:2008 e NM 67:2008 — sinais de incêndio e segurança geral",
+      "evidence": "catalogo_secundario_a_confirmar",
+      "url": "https://www.studocu.com/row/document/universite-mouloud-mammeri-de-tizi-ouzou/chimie-organique/catalogo-de-normas-tecnicas-mocambicanas-innoq-2024/135895392",
+      "note": "Biblioteca de símbolos e sinalização não certificada."
+    },
+    {
+      "id": "MZ-DM122-2021",
+      "area": "riscos",
+      "title": "Diploma Ministerial 122/2021 — resiliência de edificações escolares",
+      "evidence": "sumario_oficial",
+      "url": "https://www.inm.gov.mz/pt-br/content/sum%C3%A1rio-br-n%C2%BA-206-de-261021-boletim-da-rep%C3%BAblica-i-serie-p%C3%A1g-1697",
+      "note": "Âmbito escolar; não converter automaticamente os seus parâmetros em regras universais."
+    },
+    {
+      "id": "MZ-TERRITORIO",
+      "area": "urbanismo",
+      "title": "Lei 19/2007, Decreto 23/2008 e Decreto 60/2006 — ordenamento e solo urbano",
+      "evidence": "portal_governamental_revisao_em_curso",
+      "url": "https://nossoterritorio.mta.gov.mz/legislacao-sobre-ordenamento-territorial-em-processo-de-revisao-no-pais/",
+      "note": "Plano e postura municipal, DUAT e condicionantes locais; confirmação necessária."
+    },
+    {
+      "id": "MZ-TERRA",
+      "area": "urbanismo",
+      "title": "Lei de Terras 19/97 — referência do portal nacional",
+      "evidence": "portal_governamental",
+      "url": "https://geoportal.dndt.gov.mz/",
+      "note": "Verificar legislação consolidada e cadastro; dados OSM não provam direitos."
+    },
+    {
+      "id": "MZ-NM37-38-40",
+      "area": "simbologia",
+      "title": "NM 37, 38 e 40:2007 — símbolos eléctricos",
+      "evidence": "catalogo_secundario_a_confirmar",
+      "url": "https://www.studocu.com/row/document/universite-mouloud-mammeri-de-tizi-ouzou/chimie-organique/catalogo-de-normas-tecnicas-mocambicanas-innoq-2024/135895392",
+      "note": "Instrumentos, redes e máquinas; confirmar edições e direitos."
+    }
+  ]
+}

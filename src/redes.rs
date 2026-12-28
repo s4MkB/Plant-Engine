@@ -94,8 +94,9 @@ pub(crate) fn cli(a:&[String])->R<()>{
     let (r,p)=match a{
         [cmd,i,o] if cmd=="electricidade"=>(electric(&read(i)?)?,o),
         [cmd,i,o] if cmd=="agua"=>(water(&read(i)?)?,o),
+        [cmd,i,o] if cmd=="agua-mz"=>{let mut r=water(&read(i)?)?;r["verificacao_mz"]=crate::normas_mz::agua_resultado(&r)?;(r,o)},
         [cmd,c,p,o] if cmd=="orcamento"=>(budget(&fs::read_to_string(c)?,&read(p)?)?,o),
-        _=>return Err("uso: planta engenharia electricidade|agua MODELO.json RESULTADO.json | planta engenharia orcamento QUANTIDADES.csv PRECOS.json RESULTADO.json".into())
+        _=>return Err("uso: planta engenharia electricidade|agua|agua-mz MODELO.json RESULTADO.json | planta engenharia orcamento QUANTIDADES.csv PRECOS.json RESULTADO.json".into())
     };
     let mut f=fs::OpenOptions::new().create_new(true).write(true).open(Path::new(p))?;f.write_all(&serde_json::to_vec_pretty(&r)?)?;Ok(())
 }

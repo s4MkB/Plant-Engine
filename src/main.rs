@@ -14,6 +14,7 @@ mod entrega;
 mod fem3d;
 mod coordenacao;
 mod redes;
+mod normas_mz;
 mod electrica;
 mod hidraulica;
 mod casa3d;
@@ -329,6 +330,10 @@ fn desenhar(p: &Projecto) -> String {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    if args.get(1).is_some_and(|v|v=="normas-mz") {
+        if let Err(e)=normas_mz::cli(&args[2..]){eprintln!("erro: {e}");std::process::exit(2);}
+        return;
+    }
     if args.get(1).is_some_and(|v|v=="engenharia") {
         if let Err(e)=redes::cli(&args[2..]){eprintln!("erro: {e}");std::process::exit(2);}
         return;
@@ -472,6 +477,7 @@ fn gerar(p: &Projecto, origem: &std::path::Path, pasta: &std::path::Path) -> sai
     nativos::exportar_estrutura(p,&est,pasta)?;
     fem3d::exportar(&est,pasta)?;
     coordenacao::exportar(p,&est,pasta)?;
+    normas_mz::exportar(p,&est,&quadros,pasta)?;
     let estruturais = estrutura::folhas(p, &est);
     for (nome, svg) in &estruturais { saida::folha(&fontes, pasta, nome, svg, 1.0)?; }
     let pormenores = armaduras::pormenores(&p.nome, &est);

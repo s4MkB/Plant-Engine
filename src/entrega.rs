@@ -30,7 +30,7 @@ fn inventory(root:&Path,dir:&Path,out:&mut Vec<Ficheiro>)->R<()>{
     Ok(())
 }
 fn check_required(dir:&Path,levels:usize)->R<()>{
-    for name in ["Modelo_IFC2X3.ifc","Modelo_IFC4.ifc","Estrutura_IFC2X3.ifc","Estrutura_IFC4.ifc","Estrutura_dados.json","Modelo_analitico.json","Analise_espacial.json","Coordenacao.json","Quantidades_geometricas.csv","Topologia.json","Casa 3D.glb","Perspectiva.png","Quantidades.csv","Mapa de armaduras.csv","Planta baixa.pdf","Planta electrica.pdf","Planta hidraulica.pdf"]{digest(&dir.join(name))?;}
+    for name in ["Modelo_IFC2X3.ifc","Modelo_IFC4.ifc","Estrutura_IFC2X3.ifc","Estrutura_IFC4.ifc","Estrutura_dados.json","Modelo_analitico.json","Analise_espacial.json","Coordenacao.json","Quantidades_geometricas.csv","Normas_MZ.json","Normas_MZ.csv","Catalogo_normativo_MZ.json","Topologia.json","Casa 3D.glb","Perspectiva.png","Quantidades.csv","Mapa de armaduras.csv","Planta baixa.pdf","Planta electrica.pdf","Planta hidraulica.pdf"]{digest(&dir.join(name))?;}
     let cad=dir.join("CAD");
     digest(&cad.join("interoperabilidade.json"))?;
     for k in 0..levels{
