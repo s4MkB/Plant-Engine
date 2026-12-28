@@ -1,0 +1,57 @@
+name: Independent native readers research
+on:
+  push:
+    branches: ['dev/rust-native-readers']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup default stable
+      - name: Resolve independent probe
+        run: |
+          cargo generate-lockfile --manifest-path crates/planta-native-probe/Cargo.toml
+          echo 'BEGIN_PROBE_LOCK'
+          cat crates/planta-native-probe/Cargo.lock
+          echo 'END_PROBE_LOCK'
+      - run: cargo test --locked --manifest-path crates/planta-native-probe/Cargo.toml
+      - run: cargo build --locked --manifest-path crates/planta-native-probe/Cargo.toml
+      - run: cargo build --locked
+      - name: Acquire licensed reference samples
+        run: |
+          set -eu
+          mkdir -p target/corpus-rvt target/native-reports
+          cd target/corpus-rvt
+          base=https://raw.githubusercontent.com/DrunkOnJava/rvt-rs/1778255ea91bceffb3405e862195b1f26b11435e/corpus/original-walls-2019
+          for name in walls-2019-function.rvt walls-2019-parameters.rvt walls-2019-function.ifc walls-2019-parameters.ifc; do
+            curl --fail --location --proto '=https' --max-time 60 --max-filesize 1000000 "$base/$name" -o "$name"
+          done
+          sha256sum -c <<'EOF'
+          5b63607016c4d8a748bbfbd0ae4d5b9a0af42419828b66d73ccd6981654bdfa5  walls-2019-function.rvt
+          1c84c751f59f8aea71fff17054f58dbb477a6367d52f99123ab956bcd00c29a5  walls-2019-parameters.rvt
+          fd40123991a8620c571667f886a412387632fe223147aadbc66b737130fe5124  walls-2019-function.ifc
+          cf868f09917ff90c9d7ed0599d8d112e7560b01ca6857b3d2c1271280c23c645  walls-2019-parameters.ifc
+          EOF
+      - name: Compare and decode original Revit files
+        run: |
+          set -eu
+          for model in function parameters; do
+            p="target/corpus-rvt/walls-2019-$model.rvt"
+            target/debug/planta codec-lab container "$p" > "target/native-reports/$model-container.json"
+            timeout 180 crates/planta-native-probe/target/debug/planta-native-probe rvt "$p" > "target/native-reports/$model-reader.json"
+            echo "Reference IFC walls: $(grep -ci '=IFCWALL(' "target/corpus-rvt/walls-2019-$model.ifc")"
+            echo "Reader recovered wall count:"
+            grep -i 'IfcWall' "target/native-reports/$model-reader.json" | head -n 8 || true
+          done
+          target/debug/planta codec-lab container-diff target/corpus-rvt/walls-2019-function.rvt target/corpus-rvt/walls-2019-parameters.rvt > target/native-reports/stream-diff.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-reader-evidence
+          path: |
+            crates/planta-native-probe/Cargo.lock
+            target/native-reports/
