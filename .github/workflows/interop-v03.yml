@@ -1,0 +1,54 @@
+name: Interoperability Rust v03
+on:
+  push:
+    branches: ['dev/rust-interop-v03']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  interop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup default stable
+      - run: cargo tree --locked -e normal
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - name: Generate interoperability examples
+        run: |
+          target/release/planta exemplos/t3.json target/t3
+          target/release/planta exemplos/duplex.json target/duplex
+          target/release/planta conceber exemplos/concepcao_irregular.json target/irregular
+          target/release/planta target/irregular/alternativa-01.json target/entrega-irregular
+          for d in target/t3 target/duplex target/entrega-irregular; do
+            test -s "$d/Modelo_IFC2X3.ifc"
+            test -s "$d/Modelo_IFC4.ifc"
+            test -s "$d/CAD/interoperabilidade.json"
+            test -s "$d/CAD/ARQ_N00_DXF_2000.dxf"
+            test -s "$d/Estrutura_IFC2X3.ifc"
+            test -s "$d/Estrutura_IFC4.ifc"
+            test -s "$d/Estrutura_dados.json"
+          done
+          target/release/planta nativo preparar target/t3 archicad 20 target/job-archicad20
+          target/release/planta nativo preparar target/duplex revit 2024 target/job-revit2024
+          target/release/planta nativo preparar target/duplex cypecad 2024.f target/job-cypecad2024
+          test -s target/job-archicad20/entrada/Modelo.ifc
+          test -s target/job-revit2024/entrada/Estrutura_dados.json
+          test -s target/job-cypecad2024/entrada/Modelo.ifc
+          test ! -e target/job-archicad20/saida/Projecto.pln
+          test ! -e target/job-revit2024/saida/Projecto.rvt
+          test ! -e target/job-cypecad2024/saida/Obra.cyp
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: planta-interop-v03
+          path: |
+            Cargo.lock
+            target/release/planta
+            target/t3/
+            target/duplex/
+            target/entrega-irregular/
+            target/job-archicad20/
+            target/job-revit2024/
+            target/job-cypecad2024/
