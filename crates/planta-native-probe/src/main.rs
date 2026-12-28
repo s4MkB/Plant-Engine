@@ -1,4 +1,8 @@
-//! Experimental read-only probes. No proprietary writer, no Revit/Archicad SDK.
+//! Independent probes and restricted experimental native encoders.
+mod placement;
+mod cyp;
+mod rof;
+mod marks;
 mod escritor;
 mod cype;
 mod records;
@@ -12,12 +16,15 @@ use std::{collections::BTreeMap,io::{self,Cursor,Read},fs::File,path::Path};
 type R<T>=Result<T,Box<dyn std::error::Error>>;
 const MAX:u64=32*1024*1024;
 fn input(path:&Path)->R<Vec<u8>>{
+    limited(path,MAX)
+}
+fn limited(path:&Path,limit:u64)->R<Vec<u8>>{
     let f=File::open(path)?;
     let m=f.metadata()?;
-    if !m.is_file()||m.len()>MAX{return Err("Amostra deve ser ficheiro regular até 32 MiB".into());}
+    if !m.is_file()||m.len()>limit{return Err("Amostra deve ser ficheiro regular dentro do limite".into());}
     let mut data=Vec::new();
-    f.take(MAX+1).read_to_end(&mut data)?;
-    if data.len() as u64>MAX{return Err("Amostra excede limite".into());}
+    f.take(limit+1).read_to_end(&mut data)?;
+    if data.len() as u64>limit{return Err("Amostra excede limite".into());}
     Ok(data)
 }
 fn hash(b:&[u8])->String{format!("{:x}",Sha256::digest(b))}
@@ -49,6 +56,21 @@ fn revit(p:&Path)->R<Value>{
 }
 fn main()->R<()>{
     let args:Vec<_>=std::env::args_os().skip(1).collect();
+    let p=|n:usize|Path::new(&args[n]);
+    let s=|n:usize|args[n].to_str().ok_or("Argumento não UTF-8");
+    let cmd=args.first().and_then(|v|v.to_str()).unwrap_or("");
+    let report=match(cmd,args.len()){
+        ("cyp-inspect",2)=>Some(cyp::run(p(1),None)?),
+        ("cyp-repack",3)=>Some(cyp::run(p(1),Some(p(2)))?),
+        ("pln-index",2)=>Some(rof::run(p(1),None)?),
+        ("pln-compare-ifc",3)=>Some(rof::compare(p(1),p(2))?),
+        ("pln-id",6)=>Some(rof::run(p(1),Some((s(2)?,s(3)?,s(4)?,p(5))))?),
+        ("pln-wall-end",7)=>Some(rof::endpoint(p(1),s(2)?,s(3)?,[s(4)?.parse()?,s(5)?.parse()?],p(6))?),
+        ("rvt-marks",2)=>Some(marks::run(p(1),None)?),
+        ("rvt-mark",6)=>Some(marks::run(p(1),Some((s(2)?.parse()?,s(3)?,s(4)?,p(5))))?),
+        _=>None,
+    };
+    if let Some(v)=report{serde_json::to_writer_pretty(io::stdout().lock(),&v)?;println!();return Ok(())}
     if args.first().is_some_and(|a|a=="records"){
         let r=records::cli(&args[1..])?;
         serde_json::to_writer_pretty(io::stdout().lock(),&r)?;println!();return Ok(());
@@ -98,4 +120,21 @@ mod tests{
         let r=pln(&v).unwrap();assert_eq!(r["estado"],"inspeccao_contentor_apenas");
         assert!(r["report"]["entries"].as_array().is_some_and(|v|!v.is_empty()));
     }
+}
+
+/// Only publish after in-memory verification. Never overwrite a user project.
+fn publish(dir:&Path,name:&str,bytes:&[u8],report:&Value)->R<()> {
+    use std::{fs,io::Write};
+    let receipt=serde_json::to_vec_pretty(report)?;
+    fs::create_dir(dir)?;
+    let save=|name:&str,data:&[u8]|->R<()> {
+        let path=dir.join(name);
+        let mut file=fs::OpenOptions::new().create_new(true).write(true).open(&path)?;
+        file.write_all(data)?;
+        file.sync_all()?;
+        if limited(&path,64*1024*1024)?!=data{return Err("Verificação em disco falhou".into())}
+        Ok(())
+    };
+    save("receipt.json",&receipt)?;
+    save(name,bytes)
 }

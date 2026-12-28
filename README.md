@@ -68,3 +68,7 @@ SAF 2.2.0 (perfil restrito de barras rectangulares): em projectos com perfil eur
 As entregas incluem `Normas_MZ.json`, `Normas_MZ.csv` e `Catalogo_normativo_MZ.json`. Este perfil acompanha a família estrutural escolhida, sem suprimir RSA/REBAP ou Eurocódigos, e distingue critérios, referências e lacunas. `planta normas-mz catalogo`, `planta engenharia agua-mz MODELO.json RESULTADO.json`, `planta normas-mz saneamento exemplos/saneamento_mz.json RESULTADO.json`. Consulte `evolucao/MOCAMBIQUE_NORMAS.md`. Não é certificação legal.
 
 Perfil complementar MZ: `planta normas-mz contexto exemplos/contexto_mz.json resultado.json`. Campo opcional `contexto_mz` no projecto permite auditar parâmetros locais, acessibilidade, colectores públicos, ligação eléctrica e âmbito escolar, sem alterar a família estrutural. Ver documentação MZ.
+
+## Escrita experimental de registos
+
+[Comandos, compatibilidade, ensaios e limitações](evolucao/native/README.md). Edição restrita de cópias PLN e RVT e recompactação de CYP do IFC Builder. A criação de projectos nativos completos continua em aberto.

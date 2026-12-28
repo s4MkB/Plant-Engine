@@ -25,7 +25,7 @@ analyse(){
   local result
   # Retain only exit status, file size and digest in public artifacts;
   # full proprietary model metadata remains in the ephemeral runner.
-  if timeout 180 "$engine" codec-lab inspect "$file" > "$root/$id.inspect.json" 2>"$root/$id.err"; then
+  if timeout 180 "$engine" codec-lab inspect "$file" > "$root/$id.inspect.json" 2>"$root/$id.err" && ! grep -q '"familia_aparente": "desconhecida"' "$root/$id.inspect.json"; then
     printf '%s\tsignature\tok\n' "$id" >> "$report/analysis.tsv"
   else printf '%s\tsignature\tfailed_or_limit\n' "$id" >> "$report/analysis.tsv"; fi
   case "$kind" in
@@ -34,7 +34,7 @@ analyse(){
       printf '%s\t%s\t%s\n' "$id" "$kind" "$result" >> "$report/analysis.tsv"
       ;;
     cyp)
-      if timeout 180 "$engine" codec-lab container "$file" > "$root/$id.container.json" 2>"$root/$id.container.err"; then result=recognized_cfb_or_zip; else result=unrecognized_or_limit; fi
+      if timeout 180 "$probe" cyp-inspect "$file" > "$root/$id.container.json" 2>"$root/$id.container.err"; then result=decoded_envelope; else result=unrecognized_or_limit; fi
       printf '%s\tcontainer\t%s\n' "$id" "$result" >> "$report/analysis.tsv"
       ;;
   esac
@@ -51,7 +51,8 @@ extract_models(){
   fi
   while IFS= read -r name; do
     [[ "${name,,}" == *."$kind" ]] || continue
-    [[ "$name" =~ ^[[:alnum:]_./\ -]+$ && "$name" != /* && "$name" != -* && "$name" != *..* ]] || continue
+    [[ "$name" != __MACOSX/* && "${name##*/}" != ._* ]] || continue
+    [[ "$name" =~ ^[[:alnum:]_./\ \(\)-]+$ && "$name" != /* && "$name" != -* && "$name" != *..* ]] || continue
     n=$((n+1)); [[ "$n" -le 4 ]] || break
     out="$root/$id-$n.$kind"
     if (

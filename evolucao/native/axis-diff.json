@@ -1,0 +1,18 @@
+{
+  "schema": "planta.codec-diff/1",
+  "bytes_a": 28438592,
+  "bytes_b": 28438592,
+  "prefixo_igual": 24259896,
+  "sufixo_igual_sem_sobreposicao": 4178694,
+  "bytes_diferentes_mesmo_offset": 2,
+  "bytes_adicionais": 0,
+  "total_intervalos": 1,
+  "intervalos": [
+    {
+      "inicio": 24259896,
+      "fim_exclusivo": 24259898
+    }
+  ],
+  "intervalos_truncados": false,
+  "nota": "Comparação por offset, não alinhamento de registos; compressão e inserções podem deslocar todos os bytes. Não infere significado dos campos."
+}

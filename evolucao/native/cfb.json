@@ -1,0 +1,31 @@
+{
+  "schema": "planta.container-diff/1",
+  "contentor": "cfb",
+  "sha256_a": "5b63607016c4d8a748bbfbd0ae4d5b9a0af42419828b66d73ccd6981654bdfa5",
+  "sha256_b": "ddcb01cc826b01e79ca4dee3545b36b2b0e7ffb4ac5b6364c1a014244a5e08a0",
+  "iguais": 15,
+  "nao_comprovados": 0,
+  "mudancas": [
+    {
+      "caminho": "/Partitions/0",
+      "estado": "alterado",
+      "antes": {
+        "caminho": "/Partitions/0",
+        "tipo": "stream",
+        "bytes_declarados": 166065,
+        "bytes_lidos": 166065,
+        "hash_sha256": "061292e22d645e12bc0ca8e7cee3c7277c93837a7938f85959fdfa372808e5cb",
+        "base_hash": "cfb_stream"
+      },
+      "depois": {
+        "caminho": "/Partitions/0",
+        "tipo": "stream",
+        "bytes_declarados": 166065,
+        "bytes_lidos": 166065,
+        "hash_sha256": "0f3241122a99b65b1565eb7a281c37b7d2265dbb08d97bfa8bbee3e5bc596d58",
+        "base_hash": "cfb_stream"
+      }
+    }
+  ],
+  "nota": "Comparação por nome e hash do conteúdo disponível. Não atribui significado aos campos nem implica equivalência semântica."
+}

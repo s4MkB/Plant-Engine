@@ -1,0 +1,9 @@
+sample	reader	result
+ac28-1	signature	ok
+ac28-1	pln	ok
+ac28-2	signature	ok
+ac28-2	pln	failed_or_limit
+rvt2024-arq	signature	ok
+rvt2024-arq	rvt	ok
+rvt2024-est	signature	ok
+rvt2024-est	rvt	ok

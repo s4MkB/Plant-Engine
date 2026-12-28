@@ -49,12 +49,12 @@ fn read_polygon(b:&[u8])->R<Vec<Vec<Pt>>>{
     Ok(rings)
 }
 /// Zero-byte packing, observed mode 0x85; output is payload only.
-fn mask(b:&[u8])->Vec<u8>{
+pub(crate) fn mask(b:&[u8])->Vec<u8>{
     let mut o=Vec::new();
     for chunk in b.chunks(8){let at=o.len();o.push(0);for(i,&v)in chunk.iter().enumerate(){if v!=0{o[at]|=1<<i;o.push(v);}}}
     o
 }
-fn unmask(b:&[u8],n:usize)->R<Vec<u8>>{
+pub(crate) fn unmask(b:&[u8],n:usize)->R<Vec<u8>>{
     if n>1024*1024{return Err("Payload excessivo".into());}
     let mut o=Vec::with_capacity(n);let mut p=0;
     while o.len()<n{
