@@ -23,4 +23,4 @@ O proprietário pretende disponibilizar o projecto em código aberto. A licença
 
 ## Estado
 
-Consultar `evolucao/MATRIZ.md`, `evolucao/ARQUITECTURA.md`, `evolucao/VALIDACAO.md` e `evolucao/ENTREGA_GIT.md`. Os novos testes e workflows foram preparados mas não executados no ambiente de geração deste pacote (sem Cargo/Rust e sem acesso directo ao GitHub). Nenhuma compilação ou integração upstream bem-sucedida é reivindicada.
+A versão inicial compilou no GitHub Actions, com 32 testes aprovados e produção de desenhos. A evolução em Rust está descrita em `evolucao/RUST_GEOMETRIA_V02.md`. Consultar também `evolucao/MATRIZ.md`, `evolucao/ARQUITECTURA.md` e `evolucao/VALIDACAO.md`.

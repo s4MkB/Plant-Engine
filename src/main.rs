@@ -2,6 +2,7 @@
 mod comum;
 mod geometria_v2;
 mod layout;
+mod site;
 mod electrica;
 mod hidraulica;
 mod casa3d;
@@ -74,8 +75,12 @@ impl Projecto {
     fn todas_divisoes(&self) -> impl Iterator<Item = &Divisao> { self.divisoes.iter().chain(self.pisos.iter().flat_map(|a| &a.divisoes)) }
 }
 fn nome_piso(k: usize) -> String { if k == 0 { "rés-do-chão".into() } else { format!("{k}.º andar") } }
-#[derive(Deserialize, Clone)]
-pub struct Terreno { largura: f64, profundidade: f64, recuo_frente: f64, recuo_lado: f64, recuo_fundo: f64 }
+#[derive(Deserialize, Clone, serde::Serialize)]
+pub struct Terreno {
+    largura: f64, profundidade: f64, recuo_frente: f64, recuo_lado: f64, recuo_fundo: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    area_edificavel: Option<site::AreaEdificavel>,
+}
 #[derive(Deserialize, Clone)]
 struct Ponto { x: f64, y: f64 }
 #[derive(Deserialize, Clone)]
@@ -126,7 +131,7 @@ fn exterior(p: &Projecto, i: usize, s: (f64, f64, f64, f64)) -> bool {
 /// Valida cada piso e as regras que ligam os pisos entre si.
 fn validar_tudo(p: &Projecto) -> Vec<String> {
     let pisos = p.pisos_todos();
-    let mut e = Vec::new();
+    let mut e = site::validar_projecto(p);
     if !p.estilo.is_empty() && !biblioteca::ESTILOS.iter().any(|x| x.id == p.estilo) { e.push(format!("estilo \"{}\" não existe na biblioteca", p.estilo)); }
     for q in &pisos {
         for (porta, t) in q.portas.iter().map(|v| (true, &v.tipo)).chain(q.janelas.iter().map(|v| (false, &v.tipo))) {

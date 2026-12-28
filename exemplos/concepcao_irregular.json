@@ -1,0 +1,49 @@
+{
+  "nome": "T3 - terreno irregular",
+  "quartos": 3,
+  "wcs": 2,
+  "alternativas": 3,
+  "programa": {
+    "area_quarto_min": 13,
+    "area_wc_min": 4,
+    "area_cozinha_min": 8,
+    "area_sala_min": 20,
+    "largura_corredor_livre_min": 1.25,
+    "area_bruta_max": 180
+  },
+  "terreno": {
+    "largura": 15,
+    "profundidade": 30,
+    "recuo_frente": 5,
+    "recuo_lado": 1.5,
+    "recuo_fundo": 3,
+    "area_edificavel": {
+      "exterior": [
+        [
+          1.5,
+          5
+        ],
+        [
+          13.5,
+          5
+        ],
+        [
+          13.5,
+          23
+        ],
+        [
+          7,
+          23
+        ],
+        [
+          7,
+          27
+        ],
+        [
+          1.5,
+          27
+        ]
+      ]
+    }
+  }
+}

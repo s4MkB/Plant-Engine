@@ -3,6 +3,8 @@ name = "planta"
 version = "0.1.0"
 edition = "2021"
 [dependencies]
+# GeoRust: Rust-only topology; no PROJ/GDAL native features.
+geo = { version = "=0.32.0", default-features = false }
 base64 = "0.23.1"
 pdf-writer = "0.12"
 png = "0.18.1"
