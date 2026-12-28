@@ -1,5 +1,6 @@
 //! Experimental read-only probes. No proprietary writer, no Revit/Archicad SDK.
 mod escritor;
+mod cype;
 use cadmpeg_codec_pln::PlnCodec;
 use cadmpeg_core::decode::InspectOptions;
 use cadmpeg_ir::codec::Codec;
@@ -47,6 +48,14 @@ fn revit(p:&Path)->R<Value>{
 }
 fn main()->R<()>{
     let args:Vec<_>=std::env::args_os().skip(1).collect();
+    if args.len()==2&&args[0]=="cype-inventory"{
+        let r=cype::inventario(Path::new(&args[1]))?;
+        serde_json::to_writer_pretty(io::stdout().lock(),&r)?;println!();return Ok(());
+    }
+    if args.len()==3&&args[0]=="cype-diff"{
+        let r=cype::comparar(Path::new(&args[1]),Path::new(&args[2]))?;
+        serde_json::to_writer_pretty(io::stdout().lock(),&r)?;println!();return Ok(());
+    }
     if args.len()==3&&args[0]=="rvt-rebuild"{
         let r=escritor::rvt_rebuild(Path::new(&args[1]),Path::new(&args[2]))?;
         serde_json::to_writer_pretty(io::stdout().lock(),&r)?;println!();return Ok(());
