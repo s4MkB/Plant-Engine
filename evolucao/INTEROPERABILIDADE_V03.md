@@ -16,3 +16,7 @@ O writer dxf-rs 0.6.1 é usado para gerar e reler cada ficheiro, verificar vers�
 - https://www.autodesk.com/support/technical/article/caas/sfdcarticles/sfdcarticles/drawing-version-codes-for-autocad.html
 - https://standards.buildingsmart.org/IFC/RELEASE/IFC2x3/TC1/HTML/
 - https://docs.rs/dxf/0.6.1/dxf/
+
+## DWG opcional (branch de desenvolvimento 0.4)
+
+`cargo build --locked --release --features dwg` inclui acadrust 0.7.0 (MPL-2.0, https://github.com/hakanaktt/acadrust). Converte os DXF do próprio PLANTA em binários AC1015/AC1027/AC1032. Testa o cabeçalho real, reabre o binário e compara assinaturas LINE/TEXT, layers e INSUNITS por um segundo percurso DXF. Não publica o ficheiro final quando o controlo falha. O DXF permanece disponível; sem a feature, o motor não tenta gerar DWG. Não confundir este teste com abertura efectiva no Archicad. O formato proprietário PLN não é gerado. Licença e avisos upstream devem acompanhar a distribuição.

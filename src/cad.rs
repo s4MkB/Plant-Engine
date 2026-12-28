@@ -127,6 +127,19 @@ pub(crate) fn exportar(p:&Projecto,e:&Estrutura,dir:&Path)->R<()>{
         }
         files.push(gravar(&estrutura(e,0,v,true),&dir.join(format!("FUND_DXF_{nome}.dxf")))?);
     }
+    #[cfg(feature="dwg")]
+    {
+        let mut binarios=Vec::new();
+        for f in &files {
+            let code=f["acadver"].as_str().ok_or("DXF: falta versão")?;
+            if code=="AC1009"{continue;}
+            let nome=f["ficheiro"].as_str().ok_or("DXF: falta nome")?;
+            let src=dir.join(nome);
+            let dst=src.with_extension("dwg");
+            binarios.push(crate::dwg::converter_planta(&src,&dst,code)?);
+        }
+        files.extend(binarios);
+    }
     std::fs::write(dir.join("interoperabilidade.json"),serde_json::to_string_pretty(&json!({"versao":"0.3","referencial":"origem local da casa, X/Y iguais ao IFC; DXF mm, IFC m","nota_R12":"sem INSUNITS; definir 1 unidade=1 mm no importador","validacao":"releitura por dxf-rs; não certificação de importação comercial","ficheiros":files}))?)?;
     Ok(())
 }

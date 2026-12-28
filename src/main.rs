@@ -5,6 +5,8 @@ mod layout;
 mod site;
 mod topologia;
 mod cad;
+#[cfg(feature = "dwg")]
+mod dwg;
 mod electrica;
 mod hidraulica;
 mod casa3d;

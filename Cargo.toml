@@ -2,7 +2,12 @@
 name = "planta"
 version = "0.1.0"
 edition = "2021"
+[features]
+default = []
+dwg = ["dep:acadrust"]
+
 [dependencies]
+acadrust = { version = "=0.7.0", default-features = false, optional = true }
 dxf = { version = "=0.6.1", default-features = false }
 uuid = { version = "1", default-features = false, features = ["v5"] }
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
