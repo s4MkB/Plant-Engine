@@ -12,12 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: rustup default stable
-      - name: Resolve independent probe
-        run: |
-          cargo generate-lockfile --manifest-path crates/planta-native-probe/Cargo.toml
-          echo 'BEGIN_PROBE_LOCK'
-          cat crates/planta-native-probe/Cargo.lock
-          echo 'END_PROBE_LOCK'
+      - run: cargo tree --locked --manifest-path crates/planta-native-probe/Cargo.toml
       - run: cargo test --locked --manifest-path crates/planta-native-probe/Cargo.toml
       - run: cargo build --locked --manifest-path crates/planta-native-probe/Cargo.toml
       - run: cargo build --locked
@@ -43,11 +38,13 @@ jobs:
             p="target/corpus-rvt/walls-2019-$model.rvt"
             target/debug/planta codec-lab container "$p" > "target/native-reports/$model-container.json"
             timeout 180 crates/planta-native-probe/target/debug/planta-native-probe rvt "$p" > "target/native-reports/$model-reader.json"
-            echo "Reference IFC walls: $(grep -ci '=IFCWALL(' "target/corpus-rvt/walls-2019-$model.ifc")"
-            echo "Reader recovered wall count:"
-            grep -i 'IfcWall' "target/native-reports/$model-reader.json" | head -n 8 || true
+            timeout 180 crates/planta-native-probe/target/debug/planta-native-probe rvt-compare-ifc "$p" "target/corpus-rvt/walls-2019-$model.ifc" > "target/native-reports/$model-comparison.json"
+            grep -E '"reference_walls"|"recovered_walls"|"count_match"' "target/native-reports/$model-comparison.json"
+            timeout 180 crates/planta-native-probe/target/debug/planta-native-probe rvt-rebuild "$p" "target/native-reports/$model-rebuild" > "target/native-reports/$model-rebuild.json"
+            grep -E '"streams_preservados"|"estado"|"abertura_revit"' "target/native-reports/$model-rebuild.json"
           done
           target/debug/planta codec-lab container-diff target/corpus-rvt/walls-2019-function.rvt target/corpus-rvt/walls-2019-parameters.rvt > target/native-reports/stream-diff.json
+          crates/planta-native-probe/target/debug/planta-native-probe rof-fixture target/native-reports/rof-writer > target/native-reports/rof-writer.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

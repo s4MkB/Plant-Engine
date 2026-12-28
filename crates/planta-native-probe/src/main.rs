@@ -1,4 +1,5 @@
 //! Experimental read-only probes. No proprietary writer, no Revit/Archicad SDK.
+mod escritor;
 use cadmpeg_codec_pln::PlnCodec;
 use cadmpeg_core::decode::InspectOptions;
 use cadmpeg_ir::codec::Codec;
@@ -46,6 +47,21 @@ fn revit(p:&Path)->R<Value>{
 }
 fn main()->R<()>{
     let args:Vec<_>=std::env::args_os().skip(1).collect();
+    if args.len()==3&&args[0]=="rvt-rebuild"{
+        let r=escritor::rvt_rebuild(Path::new(&args[1]),Path::new(&args[2]))?;
+        serde_json::to_writer_pretty(io::stdout().lock(),&r)?;println!();return Ok(());
+    }
+    if args.len()==2&&args[0]=="rof-fixture"{
+        let r=escritor::rof_fixture(Path::new(&args[1]))?;
+        serde_json::to_writer_pretty(io::stdout().lock(),&r)?;println!();return Ok(());
+    }
+    if args.len()==3&&args[0]=="rvt-compare-ifc"{
+        let actual=revit(Path::new(&args[1]))?;
+        let reference=escritor::ifc_wall_count(&input(Path::new(&args[2]))?)?;
+        let recovered=actual["elementos_recuperados_por_tipo"].as_object().map(|m|m.iter().filter(|(k,_)|k.eq_ignore_ascii_case("IfcWall")||k.eq_ignore_ascii_case("IfcWallStandardCase")).filter_map(|(_,v)|v.as_u64()).sum::<u64>()).unwrap_or(0);
+        let r=json!({"reference_walls":reference,"recovered_walls":recovered,"count_match":reference>0&&reference as u64==recovered,"reader":actual,"nota":"Comparação de contagens, não valida geometria nem propriedades."});
+        serde_json::to_writer_pretty(io::stdout().lock(),&r)?;println!();return Ok(());
+    }
     if args.len()!=2{return Err("uso: planta-native-probe pln|rvt FICHEIRO".into());}
     let p=Path::new(&args[1]);
     let out=match args[0].to_str(){Some("pln")=>pln(&input(p)?)?,Some("rvt")=>revit(p)?,_=>return Err("Formato esperado: pln ou rvt".into())};
