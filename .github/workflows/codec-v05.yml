@@ -1,0 +1,30 @@
+name: Native container laboratory
+on:
+  push:
+    branches: ['dev/rust-codec-v05']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup default stable
+      - name: Resolve dependencies and record exact lock
+        run: |
+          cargo update --workspace
+          echo 'BEGIN_PLANTA_LOCK'
+          cat Cargo.lock
+          echo 'END_PLANTA_LOCK'
+          cargo tree --locked -e normal
+      - run: cargo test --locked --features dwg
+      - run: cargo build --locked --features dwg
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-container-lab
+          path: |
+            Cargo.lock
+            target/debug/planta

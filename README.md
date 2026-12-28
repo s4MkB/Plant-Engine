@@ -40,3 +40,7 @@ O motor oferece IFC estrutural isolado em IFC2x3/IFC4, dados de secções e soli
 ### Integração DWG e investigação independente de formatos
 
 A branch unificada incorpora as alterações de IFC estrutural, DXF e trabalhos nativos, com DWG 2000/2013/2018 opcional (`--features dwg`). A ferramenta `codec-lab inspect/diff` analisa amostras binárias sem modificar os originais. Ver [LAB_FORMATOS_NATIVOS](evolucao/LAB_FORMATOS_NATIVOS.md). Não é ainda um escritor PLN/RVT/CYP. CI integrado necessário antes de promover a revisão a main.
+
+## Laboratório de contentores nativos v0.5
+
+`codec-lab container` e `container-diff` inventariam CFB/ZIP e comparam hashes de secções sem alterar ficheiros. PLN ROF apenas identificado por assinatura. Ver [LAB_CONTENTORES_V05](evolucao/LAB_CONTENTORES_V05.md). Não é escritor PLN/RVT/CYP.
