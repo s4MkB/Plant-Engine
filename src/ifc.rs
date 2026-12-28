@@ -96,7 +96,14 @@ fn unir(mut v: Vec<(f64, f64)>) -> Vec<(f64, f64)> {
 }
 
 pub(crate) fn exportar(p: &Projecto, e: &Estrutura, esquema:Esquema) -> String {
-    let mut s = Step { linhas: Vec::new(), guid: 0, ns:namespace(p) };
+    exportar_perfil(p,e,esquema,false)
+}
+pub(crate) fn exportar_estrutura(p:&Projecto,e:&Estrutura,esquema:Esquema)->String{
+    exportar_perfil(p,e,esquema,true)
+}
+fn exportar_perfil(p:&Projecto,e:&Estrutura,esquema:Esquema,so_estrutura:bool)->String{
+    let ns=if so_estrutura{Uuid::new_v5(&namespace(p),b"estrutura")}else{namespace(p)};
+    let mut s=Step{linhas:Vec::new(),guid:0,ns};
     let pessoa = s.add("IFCPERSON($,'-',$,$,$,$,$,$)".into());
     let org = s.add("IFCORGANIZATION($,'planta',$,$,$)".into());
     let po = s.add(format!("IFCPERSONANDORGANIZATION(#{pessoa},#{org},$)"));
@@ -158,6 +165,8 @@ pub(crate) fn exportar(p: &Projecto, e: &Estrutura, esquema:Esquema) -> String {
         m.parent=Some(loc_andar);m.zref=zb;
         andares.push(andar);
         let mut dentro: Vec<usize> = Vec::new();
+        let mut espacos=Vec::new();
+        if !so_estrutura {
         // paredes: os lados das divisões fechadas, unidos por alinhamento
         let mut linhas: Vec<(bool, f64, Vec<(f64, f64)>)> = Vec::new();
         for d in piso.divisoes.iter().filter(|d| fechada(d)) {
@@ -195,7 +204,6 @@ pub(crate) fn exportar(p: &Projecto, e: &Estrutura, esquema:Esquema) -> String {
             dentro.push(folha);
         }
         // compartimentos
-        let mut espacos = Vec::new();
         for d in &piso.divisoes {
             let forma = m.forma([d.x + PAR / 2.0, d.x + d.l - PAR / 2.0, d.y + PAR / 2.0, d.y + d.p - PAR / 2.0, zb, zb + H]);
             let loc=m.s.add(format!("IFCLOCALPLACEMENT(#{loc_andar},#{})",m.origem));
@@ -204,19 +212,27 @@ pub(crate) fn exportar(p: &Projecto, e: &Estrutura, esquema:Esquema) -> String {
             let tipo=if esquema==Esquema::Ifc2x3{if fechada(d){".INTERNAL."}else{".EXTERNAL."}}else{".SPACE."};
             espacos.push(m.s.add(format!("IFCSPACE('{g}',{dn},{},$,$,#{loc},#{forma},$,.ELEMENT.,{tipo},$)",txt(&d.nome))));
         }
+        }
         // estrutura do nível: laje, vigas e os pilares que o atravessam
         let topo = laje_topo(k);
         for (i, l) in e.lajes.iter().enumerate().filter(|l| l.1.nivel == k) { dentro.push(m.elemento("IFCSLAB", &format!("L{}", i + 1), [l.x0, l.x1, l.y0, l.y1, topo - l.h, topo], ",.FLOOR.")); }
         for (i, v) in e.vigas.iter().enumerate().filter(|v| v.1.nivel == k) {
             let (a, b) = (&e.pilares[v.a], &e.pilares[v.b]);
-            let caixa = [a.x.min(b.x) - 0.1, a.x.max(b.x) + 0.1, a.y.min(b.y) - 0.1, a.y.max(b.y) + 0.1, topo - v.h, topo];
+            // Largura real da secção calculada, não a antiga largura fixa de 20 cm.
+            // Extremos nos eixos dos pilares; a ligação física permanece simplificada.
+            let t=v.w/2.;
+            let caixa=if (a.x-b.x).abs()<1e-6{
+                [a.x-t,a.x+t,a.y.min(b.y),a.y.max(b.y),topo-v.h,topo]
+            }else{
+                [a.x.min(b.x),a.x.max(b.x),a.y-t,a.y+t,topo-v.h,topo]
+            };
             dentro.push(m.elemento("IFCBEAM", &format!("V{}", i + 1), caixa, ",.BEAM."));
         }
         for (i, q) in e.pilares.iter().enumerate() {
             let z0 = if k == 0 { base } else { laje_topo(k - 1) };
             if base + q.altura > z0 + 0.1 { let a = q.lado / 2.0; dentro.push(m.elemento("IFCCOLUMN", &format!("P{}", i + 1), [q.x - a, q.x + a, q.y - a, q.y + a, z0, topo.min(base + q.altura)], ",.COLUMN.")); }
         }
-        m.relacao("IFCRELCONTAINEDINSPATIALSTRUCTURE", format!("({}),#{andar}", refs(&dentro)));
+        if !dentro.is_empty(){m.relacao("IFCRELCONTAINEDINSPATIALSTRUCTURE",format!("({}),#{andar}",refs(&dentro)));}
         if !espacos.is_empty() { m.relacao("IFCRELAGGREGATES", format!("#{andar},({})", refs(&espacos))); }
     }
     m.relacao("IFCRELAGGREGATES", format!("#{edificio},({})", refs(&andares)));
@@ -289,6 +305,16 @@ mod tests {
         }
         let mut outro=p.clone();outro.nome.push_str(" outro");
         assert_ne!(namespace(&p),namespace(&outro));
+    }
+    #[test] fn perfil_estrutural_sem_arquitectura(){
+        let p:Projecto=serde_json::from_str(include_str!("../exemplos/t3.json")).unwrap();
+        let e=crate::estrutura::calcular(&p);
+        for k in [Esquema::Ifc2x3,Esquema::Ifc4]{
+            let s=exportar_estrutura(&p,&e,k);
+            validar_step(&s,k).unwrap();
+            for t in ["IFCCOLUMN(","IFCBEAM(","IFCSLAB(","IFCFOOTING("]{assert!(s.contains(t),"{t}");}
+            for t in ["IFCWALL(","IFCDOOR(","IFCWINDOW(","IFCSPACE("]{assert!(!s.contains(t),"{t}");}
+        }
     }
     #[test] fn caracteres_step(){assert_eq!(txt("João"),"'Jo\\X2\\00E3\\X0\\o'");assert_eq!(txt("D'Água"),"'D''\\X2\\00C1\\X0\\gua'");}
     #[test] fn guid_22(){assert_eq!(guid_ifc(Uuid::nil()),"0000000000000000000000");assert_eq!(guid_ifc(Uuid::from_u128(u128::MAX)),"3$$$$$$$$$$$$$$$$$$$$$");}

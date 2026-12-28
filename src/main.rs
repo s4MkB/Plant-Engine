@@ -5,6 +5,7 @@ mod layout;
 mod site;
 mod topologia;
 mod cad;
+mod nativos;
 mod electrica;
 mod hidraulica;
 mod casa3d;
@@ -320,6 +321,10 @@ fn desenhar(p: &Projecto) -> String {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    if args.get(1).is_some_and(|v|v=="nativo") {
+        if let Err(e)=nativos::cli(&args[2..]){eprintln!("erro: {e}");std::process::exit(2);}
+        return;
+    }
     if args.len() == 4 && args[1] == "conceber" {
         if let Err(e) = layout::executar(&args[2], &args[3]) { eprintln!("erro: {e}"); std::process::exit(2); }
         return;
@@ -440,6 +445,7 @@ fn gerar(p: &Projecto, origem: &std::path::Path, pasta: &std::path::Path) -> sai
     std::fs::write(pasta.join("Modelo_IFC4.ifc"), &f4)?;
     std::fs::write(pasta.join("Modelo_IFC2X3.ifc"), &f23)?;
     cad::exportar(p,&est,&pasta.join("CAD"))?;
+    nativos::exportar_estrutura(p,&est,pasta)?;
     let estruturais = estrutura::folhas(p, &est);
     for (nome, svg) in &estruturais { saida::folha(&fontes, pasta, nome, svg, 1.0)?; }
     let pormenores = armaduras::pormenores(&p.nome, &est);

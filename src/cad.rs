@@ -10,7 +10,7 @@ use serde_json::json;
 use std::path::Path;
 type R<T>=Result<T,Box<dyn std::error::Error>>;
 const VERSOES:[(&str,AcadVersion);4]=[("R12",AcadVersion::R12),("2000",AcadVersion::R2000),("2013",AcadVersion::R2013),("2018",AcadVersion::R2018)];
-const LAYERS:[&str;11]=["A-WALL","A-DOOR","A-WIND","A-ROOM","A-SITE","A-OPEN","S-COLS","S-BEAM","S-SLAB","S-FOOT","A-NOTE"];
+const LAYERS:[&str;12]=["A-WALL","A-DOOR","A-WIND","A-ROOM","A-SITE","A-OPEN","S-COLS","S-BEAM","S-SLAB","S-FOOT","A-NOTE","S-AXIS"];
 fn pt(p:[f64;2])->Point{Point::new(p[0]*1000.,p[1]*1000.,0.)}
 fn linha(d:&mut Drawing,layer:&str,a:[f64;2],b:[f64;2]){
     if a==b{return;}
@@ -89,7 +89,14 @@ fn estrutura(e:&Estrutura,k:usize,version:AcadVersion,fundacao:bool)->Drawing{
         }
     }else{
         for v in e.vigas.iter().filter(|v|v.nivel==k){
-            let a=&e.pilares[v.a];let b=&e.pilares[v.b];linha(&mut d,"S-BEAM",[a.x,a.y],[b.x,b.y]);
+            let a=&e.pilares[v.a];let b=&e.pilares[v.b];
+            let t=v.w/2.;
+            if (a.x-b.x).abs()<1e-6 {
+                caixa(&mut d,"S-BEAM",a.x-t,a.y.min(b.y),a.x+t,a.y.max(b.y));
+            }else{
+                caixa(&mut d,"S-BEAM",a.x.min(b.x),a.y-t,a.x.max(b.x),a.y+t);
+            }
+            linha(&mut d,"S-AXIS",[a.x,a.y],[b.x,b.y]);
         }
         for l in e.lajes.iter().filter(|l|l.nivel==k){caixa(&mut d,"S-SLAB",l.x0,l.y0,l.x1,l.y1);}
     }

@@ -29,6 +29,10 @@ O proprietário pretende disponibilizar o projecto em código aberto. A licença
 
 ### Interoperabilidade CAD/BIM
 
-Cada entrega inclui IFC2x3 e IFC4, e desenhos de arquitectura, estrutura e fundações em DXF R12/2000/2013/2018. A unidade DXF é mm; IFC em m. O perfil R12 deve ser importado com 1 unidade = 1 mm. Use IFC2x3 como primeira opção no Archicad antigo e IFC4 quando a versão/tradutor o permitir. Os formatos foram verificados pelo motor; a abertura em Archicad, Revit e CYPECAD ainda requer ensaios externos, e não existe certificação EXPRESS/MVD. Não exporta PLN, RVT ou DWG nesta revisão.
+Cada entrega inclui IFC2x3 e IFC4, e desenhos de arquitectura, estrutura e fundações em DXF R12/2000/2013/2018. A unidade DXF é mm; IFC em m. O perfil R12 deve ser importado com 1 unidade = 1 mm. Use IFC2x3 como primeira opção no Archicad antigo e IFC4 quando a versão/tradutor o permitir. Os formatos foram verificados pelo motor; a abertura em Archicad, Revit e CYPECAD ainda requer ensaios externos, e não existe certificação EXPRESS/MVD. Não serializa directamente PLN, RVT, CYP ou DWG; esses formatos requerem o conversor oficial da versão seleccionada.
 
 Ver [INTEROPERABILIDADE_V03](evolucao/INTEROPERABILIDADE_V03.md), [matriz de aceitação](evolucao/ACEITACAO_CAD_BIM.md) e [evolução geométrica](evolucao/RUST_GEOMETRIA_V02.md).
+
+### Destinos nativos e dados estruturais
+
+O motor oferece IFC estrutural isolado em IFC2x3/IFC4, dados de secções e solicitações em JSON, contornos e eixos de vigas em DXF e trabalhos de conversão por versão, em Rust. Ver [CONVERSAO_NATIVA](evolucao/CONVERSAO_NATIVA.md). O adaptador proprietário não está fornecido; a existência do ficheiro externo não comprova abertura nem fidelidade.
