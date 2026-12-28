@@ -1,0 +1,40 @@
+name: Rust geometry v02 - locked validation
+on:
+  push:
+    branches: ['dev/rust-site-v02']
+    paths: ['src/**','Cargo.toml','Cargo.lock','exemplos/**','.github/workflows/rust-v02.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup default stable
+      - name: Verify locked Rust dependencies
+        run: cargo tree --locked -e normal
+      - name: Test
+        run: cargo test --locked
+      - name: Build
+        run: cargo build --locked --release
+      - name: Run both scenarios
+        run: |
+          target/release/planta conceber exemplos/concepcao_t3.json target/concepcao
+          target/release/planta target/concepcao/alternativa-01.json target/entrega
+          target/release/planta conceber exemplos/concepcao_irregular.json target/irregular
+          target/release/planta target/irregular/alternativa-01.json target/entrega-irregular
+          test -s target/entrega/Topologia.json
+          test -s target/entrega-irregular/Topologia.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-v02-results
+          path: |
+            Cargo.lock
+            target/release/planta
+            target/concepcao/
+            target/entrega/
+            target/irregular/
+            target/entrega-irregular/

@@ -2,6 +2,8 @@
 mod comum;
 mod geometria_v2;
 mod layout;
+mod site;
+mod topologia;
 mod electrica;
 mod hidraulica;
 mod casa3d;
@@ -74,8 +76,12 @@ impl Projecto {
     fn todas_divisoes(&self) -> impl Iterator<Item = &Divisao> { self.divisoes.iter().chain(self.pisos.iter().flat_map(|a| &a.divisoes)) }
 }
 fn nome_piso(k: usize) -> String { if k == 0 { "rés-do-chão".into() } else { format!("{k}.º andar") } }
-#[derive(Deserialize, Clone)]
-pub struct Terreno { largura: f64, profundidade: f64, recuo_frente: f64, recuo_lado: f64, recuo_fundo: f64 }
+#[derive(Deserialize, Clone, serde::Serialize)]
+pub struct Terreno {
+    largura: f64, profundidade: f64, recuo_frente: f64, recuo_lado: f64, recuo_fundo: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    area_edificavel: Option<site::AreaEdificavel>,
+}
 #[derive(Deserialize, Clone)]
 struct Ponto { x: f64, y: f64 }
 #[derive(Deserialize, Clone)]
@@ -126,7 +132,7 @@ fn exterior(p: &Projecto, i: usize, s: (f64, f64, f64, f64)) -> bool {
 /// Valida cada piso e as regras que ligam os pisos entre si.
 fn validar_tudo(p: &Projecto) -> Vec<String> {
     let pisos = p.pisos_todos();
-    let mut e = Vec::new();
+    let mut e = site::validar_projecto(p);
     if !p.estilo.is_empty() && !biblioteca::ESTILOS.iter().any(|x| x.id == p.estilo) { e.push(format!("estilo \"{}\" não existe na biblioteca", p.estilo)); }
     for q in &pisos {
         for (porta, t) in q.portas.iter().map(|v| (true, &v.tipo)).chain(q.janelas.iter().map(|v| (false, &v.tipo))) {
@@ -273,6 +279,7 @@ fn desenhar(p: &Projecto) -> String {
     };
     rect(&mut s, 0.0, 0.0, t.largura, t.profundidade, r##"fill="#f3f7ee" stroke="#555" stroke-width="2""##);
     rect(&mut s, t.recuo_lado, t.recuo_frente, t.largura - 2.0 * t.recuo_lado, t.profundidade - t.recuo_frente - t.recuo_fundo, r##"fill="none" stroke="#999" stroke-dasharray="6 5""##);
+    site::desenhar_envelope(t,&mut s,px,py,2.0);
     for d in &p.divisoes {
         let estilo = if fechada(d) { r##"fill="#fff" stroke="#111" stroke-width="6""## } else { r##"fill="#eee" stroke="#666" stroke-width="2" stroke-dasharray="5 3""## };
         rect(&mut s, p.casa.x + d.x, p.casa.y + d.y, d.l, d.p, estilo);
@@ -301,7 +308,7 @@ fn desenhar(p: &Projecto) -> String {
                 cy - 10.0, d.nome, cy + 6.0, d.l, d.p, cy + 21.0, d.l * d.p);
         }
     }
-    let _ = write!(s, r##"<text x="{}" y="{}" font-size="14" letter-spacing="6">RUA</text><text x="{}" y="{}" font-size="11">Azul: janelas · Castanho: portas/vãos · Tracejado: recuos</text><text x="{}" y="{}" font-size="11">Linhas pelos eixos. Não serve para construir sem revisão técnica.</text></svg>"##,
+    let _ = write!(s, r##"<text x="{}" y="{}" font-size="14" letter-spacing="6">RUA</text><text x="{}" y="{}" font-size="11">Azul: janelas · Castanho: portas/vãos · Verde: área edificável · Tracejado: recuos</text><text x="{}" y="{}" font-size="11">Linhas pelos eixos. Não serve para construir sem revisão técnica.</text></svg>"##,
         w / 2.0, py(0.0) + 30.0, w / 2.0, py(0.0) + 60.0, w / 2.0, py(0.0) + 80.0);
     s
 }
@@ -395,6 +402,7 @@ fn gerar(p: &Projecto, origem: &std::path::Path, pasta: &std::path::Path) -> sai
         }
     }
     std::fs::create_dir_all(pasta)?;
+    std::fs::write(pasta.join("Topologia.json"), topologia::exportar(p)?)?;
     std::fs::write(pasta.join("Planta.arch"), archlang::exportar(p))?;
     let fontes = saida::fontes();
     let pisos = p.pisos_todos();

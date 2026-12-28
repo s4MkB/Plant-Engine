@@ -210,6 +210,7 @@ fn implantacao(p: &Projecto, sitio: Option<&Sitio>) -> Pagina {
     let mut s = String::new();
     v.caixa(&mut s, 0.0, 0.0, t.largura, t.profundidade, r##"fill="#f3f7ee" stroke="#000" stroke-width="0.6""##);
     v.caixa(&mut s, t.recuo_lado, t.recuo_frente, t.largura - 2.0 * t.recuo_lado, t.profundidade - t.recuo_frente - t.recuo_fundo, r##"fill="none" stroke="#888" stroke-width="0.25" stroke-dasharray="2 1.5""##);
+    crate::site::desenhar_envelope(t,&mut s,|x|v.x(x),|y|v.y(y),0.5);
     for d in p.todas_divisoes() { v.caixa(&mut s, cx + d.x, cy + d.y, d.l, d.p, if fechada(d) { r##"fill="#c9c9c9" stroke="#c9c9c9" stroke-width="0.3""## } else { r##"fill="#e6e6e6" stroke="#666" stroke-width="0.25""## }); }
     texto(&mut s, v.x(cx + (x0 + x1) / 2.0), v.y(cy + (y0 + y1) / 2.0), "HABITAÇÃO", 3.6, "middle", true);
     texto(&mut s, v.x(cx + (x0 + x1) / 2.0), v.y(cy + (y0 + y1) / 2.0) + 5.0, "▽ +0,30", 2.8, "middle", false);
@@ -229,6 +230,10 @@ fn implantacao(p: &Projecto, sitio: Option<&Sitio>) -> Pagina {
         y += 6.0; texto(&mut s, AX + 4.0, y, a, 3.0, "start", false); texto(&mut s, AX + 56.0, y, &b, 3.0, "end", false);
     }
     y += 10.0;
+    if t.area_edificavel.is_some() {
+        texto(&mut s, AX + 4.0, y, "Verde: área edificável.", 2.7, "start", false); y += 4.5;
+        texto(&mut s, AX + 4.0, y, "Vazios: exclusões.", 2.7, "start", false); y += 4.5;
+    }
     if let Some(q) = sitio { localizacao::seta_norte(&mut s, AX + AW - 20.0, AY + 22.0, q.norte); }
     for l in [if sitio.is_some() { "Norte: ver seta." } else { "Norte: por indicar." }, "Limites e cotas do terreno: por", "levantar no local."] { texto(&mut s, AX + 4.0, y, l, 2.7, "start", false); y += 4.5; }
     pagina("A-01", "Implantação", "Arquitectura", rotulo_escala(escala), s)
