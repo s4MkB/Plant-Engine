@@ -3,6 +3,7 @@ mod comum;
 mod geometria_v2;
 mod layout;
 mod site;
+mod topologia;
 mod electrica;
 mod hidraulica;
 mod casa3d;
@@ -278,6 +279,7 @@ fn desenhar(p: &Projecto) -> String {
     };
     rect(&mut s, 0.0, 0.0, t.largura, t.profundidade, r##"fill="#f3f7ee" stroke="#555" stroke-width="2""##);
     rect(&mut s, t.recuo_lado, t.recuo_frente, t.largura - 2.0 * t.recuo_lado, t.profundidade - t.recuo_frente - t.recuo_fundo, r##"fill="none" stroke="#999" stroke-dasharray="6 5""##);
+    site::desenhar_envelope(t,&mut s,px,py,2.0);
     for d in &p.divisoes {
         let estilo = if fechada(d) { r##"fill="#fff" stroke="#111" stroke-width="6""## } else { r##"fill="#eee" stroke="#666" stroke-width="2" stroke-dasharray="5 3""## };
         rect(&mut s, p.casa.x + d.x, p.casa.y + d.y, d.l, d.p, estilo);
@@ -306,7 +308,7 @@ fn desenhar(p: &Projecto) -> String {
                 cy - 10.0, d.nome, cy + 6.0, d.l, d.p, cy + 21.0, d.l * d.p);
         }
     }
-    let _ = write!(s, r##"<text x="{}" y="{}" font-size="14" letter-spacing="6">RUA</text><text x="{}" y="{}" font-size="11">Azul: janelas · Castanho: portas/vãos · Tracejado: recuos</text><text x="{}" y="{}" font-size="11">Linhas pelos eixos. Não serve para construir sem revisão técnica.</text></svg>"##,
+    let _ = write!(s, r##"<text x="{}" y="{}" font-size="14" letter-spacing="6">RUA</text><text x="{}" y="{}" font-size="11">Azul: janelas · Castanho: portas/vãos · Verde: área edificável · Tracejado: recuos</text><text x="{}" y="{}" font-size="11">Linhas pelos eixos. Não serve para construir sem revisão técnica.</text></svg>"##,
         w / 2.0, py(0.0) + 30.0, w / 2.0, py(0.0) + 60.0, w / 2.0, py(0.0) + 80.0);
     s
 }
@@ -400,6 +402,7 @@ fn gerar(p: &Projecto, origem: &std::path::Path, pasta: &std::path::Path) -> sai
         }
     }
     std::fs::create_dir_all(pasta)?;
+    std::fs::write(pasta.join("Topologia.json"), topologia::exportar(p)?)?;
     std::fs::write(pasta.join("Planta.arch"), archlang::exportar(p))?;
     let fontes = saida::fontes();
     let pisos = p.pisos_todos();

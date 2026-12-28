@@ -75,6 +75,19 @@ pub(crate) fn posicionar(t:&Terreno,envelope:Option<&Envelope>,ds:&[Divisao],w:f
     }
     None
 }
+/// SVG com regra par-ímpar: as exclusões são vazios, não áreas edificáveis.
+pub(crate) fn desenhar_envelope(t:&Terreno,s:&mut String,px:impl Fn(f64)->f64,py:impl Fn(f64)->f64,espessura:f64){
+    use std::fmt::Write;
+    let Some(a)=&t.area_edificavel else{return};
+    let mut path=String::new();
+    for anel in std::iter::once(&a.exterior).chain(a.exclusoes.iter()) {
+        for (i,c) in anel.iter().enumerate(){
+            let _=write!(path,"{} {:.4} {:.4} ",if i==0 {"M"}else{"L"},px(c[0]),py(c[1]));
+        }
+        path.push_str("Z ");
+    }
+    let _=write!(s,r##"<path d="{path}" fill="#cdebd8" fill-rule="evenodd" stroke="#26734d" stroke-width="{espessura}" stroke-linejoin="round"/>"##);
+}
 #[cfg(test)]
 mod tests {
     use super::*;

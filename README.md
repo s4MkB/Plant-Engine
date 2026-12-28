@@ -11,7 +11,7 @@ cargo run --locked -- conceber exemplos/concepcao_t3.json saida/alternativas
 cargo run --locked -- saida/alternativas/alternativa-01.json saida/entrega
 ```
 
-`conceber` gera alternativas sem IA externa, para habitações térreas rectangulares de 1–5 quartos e 1–3 WC, através de enumeração determinística de duas alas. Verifica as regras existentes. Não implementa ainda polígonos livres, suites privativas, escadas, mobiliário ou busca global. O custo heurístico é uma preferência de busca, não classificação profissional. Sem solução significa que esta família de arranjos não produziu solução.
+`conceber` gera alternativas sem IA externa, para habitações térreas rectangulares de 1–5 quartos e 1–3 WC, através de enumeração determinística de duas alas. Verifica as regras existentes. Aceita programa parametrizado e envolvente edificável poligonal com exclusões, mas não implementa compartimentos poligonais livres, suites privativas, escadas, mobiliário ou busca global. A entrega inclui o grafo de paredes e vãos em Topologia.json. O custo heurístico é uma preferência de busca, não classificação profissional. Sem solução significa que esta família de arranjos não produziu solução.
 
 ## Integração externa
 

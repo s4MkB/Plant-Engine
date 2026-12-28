@@ -30,6 +30,8 @@ jobs:
           target/release/planta target/concepcao/alternativa-01.json target/entrega
           target/release/planta conceber exemplos/concepcao_irregular.json target/irregular
           target/release/planta target/irregular/alternativa-01.json target/entrega-irregular
+          test -s target/entrega/Topologia.json
+          test -s target/entrega-irregular/Topologia.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

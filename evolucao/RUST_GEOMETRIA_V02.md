@@ -10,7 +10,7 @@ O código do motor deve ser Rust. Bibliotecas upstream C/C++/Python permanecem r
 
 `programa`: área livre mínima de quarto, WC, cozinha, sala, largura livre do corredor e área bruta máxima opcional. Ver `exemplos/concepcao_irregular.json`.
 
-A geração continua limitada à família de duas alas com compartimentos rectangulares. Pesquisa até 25 posições por alternativa; não prova inviabilidade global. O índice JSON apresenta custo heurístico e métricas de área. Os pesos são heurísticos, não uma norma. O desenho do cadastro e a modelação poligonal de paredes continuam pendentes.
+A geração continua limitada à família de duas alas com compartimentos rectangulares. Pesquisa até 25 posições por alternativa; não prova inviabilidade global. O índice JSON apresenta custo heurístico e métricas de área. Os pesos são heurísticos, não uma norma. Os desenhos de implantação e planta preliminar representam a envolvente e exclusões com regra par-ímpar. A modelação livre de paredes poligonais continua pendente.
 
 ## Rastreabilidade
 
@@ -19,3 +19,7 @@ A geração continua limitada à família de duas alas com compartimentos rectan
 - https://github.com/georust/geo
 
 A licença de cada dependência deve acompanhar a distribuição. A licença do código original ainda requer decisão do proprietário. Não alegar certificação estrutural ou municipal.
+
+## Grafo de paredes
+
+`Topologia.json` é produzido em cada entrega. As arestas dos compartimentos são quantizadas a 1 micrómetro, divididas nos encontros em T e partilhadas sem duplicar paredes interiores. Cada segmento regista os compartimentos incidentes, classificação geométrica, comprimento e intervalos de vãos. Os conflitos de vãos aparecem como avisos, sem substituir o validador existente. Não representa espessura, material, elementos resistentes ou paredes curvas. Os exportadores IFC e as especialidades ainda não consomem este grafo; essa migração é uma intervenção posterior.
