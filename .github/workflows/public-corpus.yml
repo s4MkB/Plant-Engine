@@ -1,0 +1,27 @@
+name: Acquire and inspect public native samples
+on:
+  push:
+    branches: [dev/consolidated-delivery]
+    paths: ['.github/workflows/public-corpus.yml','scripts/public-corpus.sh','crates/planta-native-probe/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup default stable
+      - run: cargo build --locked
+      - run: cargo test --locked --manifest-path crates/planta-native-probe/Cargo.toml
+      - run: cargo build --locked --manifest-path crates/planta-native-probe/Cargo.toml
+      - name: Acquire and analyse public reference files
+        run: bash scripts/public-corpus.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-public-corpus-evidence
+          path: target/public-corpus-reports/

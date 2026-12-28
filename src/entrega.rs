@@ -47,7 +47,7 @@ fn check_required(dir:&Path,levels:usize)->R<()>{
     Ok(())
 }
 fn versoes(a:&str,r:&str,c:&str)->R<Vec<(&'static str,Alvo,String)>>{
-    let v=vec![("Archicad",Alvo::Archicad,a.into()),("Revit_Arquitectura",Alvo::RevitArq,r.into()),("Revit_Estrutura",Alvo::Revit,r.into()),("CYPECAD",Alvo::Cypecad,c.into())];
+    let v:Vec<(&'static str,Alvo,String)>=vec![("Archicad",Alvo::Archicad,a.into()),("Revit_Arquitectura",Alvo::RevitArq,r.into()),("Revit_Estrutura",Alvo::Revit,r.into()),("CYPECAD",Alvo::Cypecad,c.into())];
     for (nome,alvo,versao) in &v{if !nativos::versao_valida(*alvo,versao){return Err(format!("Versão inválida: {nome}").into());}}
     Ok(v)
 }
