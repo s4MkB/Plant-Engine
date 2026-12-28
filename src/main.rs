@@ -10,6 +10,7 @@ mod dwg;
 mod codec_lab;
 mod codec_container;
 mod nativos;
+mod entrega;
 mod electrica;
 mod hidraulica;
 mod casa3d;
@@ -325,6 +326,10 @@ fn desenhar(p: &Projecto) -> String {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    if args.get(1).is_some_and(|v|v=="entregar") {
+        if let Err(e)=entrega::cli(&args[2..]){eprintln!("erro: {e}");std::process::exit(2);}
+        return;
+    }
     if args.get(1).is_some_and(|v|v=="codec-lab") {
         if let Err(e)=codec_lab::cli(&args[2..]){eprintln!("erro: {e}");std::process::exit(2);}
         return;

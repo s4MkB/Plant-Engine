@@ -9,21 +9,28 @@ const MAX_TOTAL:u64=128*1024*1024;
 struct Item{nome:String,bytes:u64,sha256:String}
 #[derive(Debug,Serialize)]
 pub(crate) struct Inventario{schema:&'static str,ficheiros:Vec<Item>,total_bytes:u64,estado:&'static str}
+fn visit(root:&Path,dir:&Path,depth:usize,files:&mut Vec<Item>,total:&mut u64,entries:&mut usize)->R<()>{
+    if depth>12{return Err("Limite de profundidade".into());}
+    for entry in fs::read_dir(dir)?{
+        let entry=entry?;let ft=entry.file_type()?;let path=entry.path();
+        *entries+=1;
+        if *entries>1024{return Err("Limite de entradas".into());}
+        if ft.is_dir(){visit(root,&path,depth+1,files,total,entries)?;continue;}
+        if !ft.is_file(){return Err("Link ou ficheiro não regular".into());}
+        if files.len()>=MAX_FILES{return Err("Limite de 128 ficheiros".into());}
+        let name=path.strip_prefix(root)?.components().map(|c|c.as_os_str().to_str().ok_or("Nome não UTF-8")).collect::<Result<Vec<_>,_>>()?.join("/");
+        let size=entry.metadata()?.len();
+        if size>MAX_TOTAL-*total{return Err("Limite de 128 MiB por obra".into());}
+        let data=input(&path)?;
+        if data.len() as u64!=size{return Err("Ficheiro mudou durante leitura".into());}
+        *total+=size;
+        files.push(Item{nome:name,bytes:size,sha256:hash(&data)});
+    }Ok(())
+}
 pub(crate) fn inventario(dir:&Path)->R<Inventario>{
     if !fs::symlink_metadata(dir)?.is_dir(){return Err("Indicar pasta regular de uma obra autorizada".into());}
-    let mut files=Vec::new();let mut total=0u64;
-    for entry in fs::read_dir(dir)?{
-        let entry=entry?;let ft=entry.file_type()?;
-        if !ft.is_file(){return Err("A pasta de ensaio deve conter apenas ficheiros regulares, sem links/subpastas".into());}
-        if files.len()>=MAX_FILES{return Err("Limite de 128 ficheiros".into());}
-        let name=entry.file_name().into_string().map_err(|_|"Nome não UTF-8")?;
-        let size=entry.metadata()?.len();
-        if size>MAX_TOTAL-total{return Err("Limite de 128 MiB por obra".into());}
-        let data=input(&entry.path())?;
-        if data.len() as u64!=size{return Err("Ficheiro mudou durante leitura".into());}
-        total+=size;
-        files.push(Item{nome:name,bytes:size,sha256:hash(&data)});
-    }
+    let mut files=Vec::new();let mut total=0u64;let mut entries=0usize;
+    visit(dir,dir,0,&mut files,&mut total,&mut entries)?;
     if files.is_empty(){return Err("Pasta de obra vazia".into());}
     files.sort_by(|a,b|a.nome.cmp(&b.nome));
     Ok(Inventario{schema:"planta.cype-work-inventory/1",ficheiros:files,total_bytes:total,estado:"inventario_sem_descodificacao_c3e"})
@@ -46,6 +53,15 @@ pub(crate) fn comparar(a:&Path,b:&Path)->R<Comparacao>{
 }
 #[cfg(test)]mod tests{
     use super::*;
+    #[test]fn subpastas_dat(){
+        let root=std::env::temp_dir().join(format!("planta-cype-dat-{}",std::process::id()));
+        fs::create_dir(&root).unwrap();fs::create_dir(root.join("obra.dat")).unwrap();
+        fs::write(root.join("obra.c3e"),b"fixture").unwrap();
+        fs::write(root.join("obra.dat/vigas.bin"),b"geometry fixture").unwrap();
+        let r=inventario(&root).unwrap();
+        assert!(r.ficheiros.iter().any(|f|f.nome=="obra.dat/vigas.bin"));
+        assert_eq!(r.ficheiros.len(),2);fs::remove_dir_all(root).unwrap();
+    }
     #[test]fn obras_multificheiro(){
         let root=std::env::temp_dir().join(format!("planta-cype-test-{}",std::process::id()));
         fs::create_dir(&root).unwrap();let a=root.join("a");let b=root.join("b");fs::create_dir(&a).unwrap();fs::create_dir(&b).unwrap();
