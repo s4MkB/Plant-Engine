@@ -1,0 +1,16 @@
+name: Geometry CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  geometry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup default stable
+      - run: cargo build --release --manifest-path crates/planta-geometry/Cargo.toml
+      - run: cargo test --manifest-path crates/planta-geometry/Cargo.toml

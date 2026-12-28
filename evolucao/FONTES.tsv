@@ -1,0 +1,22 @@
+id	url	licenca_observada	modo	finalidade
+planscript	https://github.com/gravhl/planscript.git	MIT	candidato-portar/integrar	solver Rust e compilador
+archlang	https://github.com/ChanMeng666/archlang.git	MIT	CLI/portar selectivamente	cotagem, lint, DXF
+geo	https://github.com/georust/geo.git	MIT OR Apache-2.0	crate	geometria 2D
+ioverlay	https://github.com/iShape-Rust/iOverlay.git	MIT OR Apache-2.0	crate	booleanas de poligonos
+rstar	https://github.com/georust/rstar.git	MIT OR Apache-2.0	crate	indice espacial
+truck	https://github.com/ricosjp/truck.git	Apache-2.0	prototipo	CAD B-rep e malha
+parry	https://github.com/dimforge/parry.git	Apache-2.0	crate opcional	colisoes 2D/3D
+proj	https://github.com/georust/proj.git	MIT OR Apache-2.0	binding	CRS e transformacoes
+gdal	https://github.com/georust/gdal.git	rever LICENSE	binding	GeoTIFF e vectores
+qgis	https://github.com/qgis/QGIS.git	GPL-2.0-or-later	ferramenta externa	inspeccao GIS
+ortools	https://github.com/google/or-tools.git	Apache-2.0	C++/adaptador opcional	CP-SAT
+cp_sat	https://github.com/KardinalAI/cp_sat.git	Apache-2.0	binding a avaliar	CP-SAT Rust
+z3	https://github.com/Z3Prover/z3.git	MIT	alternativa SMT	restricoes e diagnostico
+z3rs	https://github.com/prove-rs/z3.rs.git	rever LICENSE	binding	SMT Rust
+dxf	https://github.com/ixmilia/dxf-rs.git	MIT	crate	DXF importacao/exportacao
+ifcopenshell	https://github.com/IfcOpenShell/IfcOpenShell.git	LGPL; componentes variam	CLI/servico externo	IFC e validacao
+resplan	https://github.com/m-agour/ResPlan.git	MIT codigo; CC BY 4.0 dados	dados/benchmark	grafos e tipologias
+graph2plan	https://github.com/tahirrrhassan/Graph2Plan.git	nao confirmada	investigacao sem copiar	grafos e geracao por ML
+epanet	https://github.com/OpenWaterAnalytics/EPANET.git	MIT	benchmark/FFI opcional	hidraulica de pressao
+energyplus	https://github.com/NatLabRockies/EnergyPlus.git	rever LICENSE	CLI opcional	simulacao energetica
+opensees	https://github.com/OpenSees/OpenSees.git	restricoes de comercializacao	benchmark interno	validacao estrutural

@@ -1,0 +1,35 @@
+name: Acquire upstream for review
+on:
+  push:
+    paths:
+      - evolucao/FONTES.tsv
+      - scripts/obter_fontes.sh
+      - .github/workflows/upstream.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire sources without executing them
+        run: |
+          mkdir -p upstream
+          touch upstream/falhas.txt
+          while IFS=$'\t' read -r id rest; do
+            [[ "$id" == id ]] && continue
+            timeout 100 bash scripts/obter_fontes.sh "$id" || echo "$id" >> upstream/falhas.txt
+          done < evolucao/FONTES.tsv
+          find upstream -maxdepth 3 -type f \( -iname 'license*' -o -iname 'copying*' -o -iname 'notice*' \) -print > upstream/licencas.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upstream-review-metadata
+          path: |
+            upstream/fontes.lock.tsv
+            upstream/licencas.txt
+            upstream/falhas.txt
+      - name: Report acquisition failures
+        run: test ! -s upstream/falhas.txt
