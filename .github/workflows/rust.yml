@@ -1,0 +1,29 @@
+name: Full Rust engine CI
+on:
+  push:
+    paths: ['src/**','Cargo.toml','Cargo.lock','exemplos/**','biblioteca/**']
+  pull_request:
+    paths: ['src/**','Cargo.toml','Cargo.lock','exemplos/**','biblioteca/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check complete engine is present
+        run: test -f Cargo.toml && test -f src/main.rs
+      - run: rustup default stable
+      - run: cargo build --locked --release
+      - run: cargo test --locked
+      - run: target/release/planta conceber exemplos/concepcao_t3.json target/concepcao
+      - run: target/release/planta target/concepcao/alternativa-01.json target/entrega
+      - uses: actions/upload-artifact@v4
+        with:
+          name: planta-linux-and-example
+          path: |
+            target/release/planta
+            target/concepcao/
+            target/entrega/

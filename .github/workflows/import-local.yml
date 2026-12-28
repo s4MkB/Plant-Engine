@@ -1,0 +1,64 @@
+name: Import complete PLANTA archive
+on:
+  push:
+    branches: [main]
+    paths: [PLANTA_Engine_GitHub.zip]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: import-planta-main
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and unpack exact prepared archive
+        run: |
+          echo '80ad2210c077e8f3c3b47b5a7ed68dc97586ae3b57c66c490ba7b33d24ae4b7c  PLANTA_Engine_GitHub.zip' | sha256sum -c -
+          python3 - <<'PY'
+          import pathlib, zipfile, stat
+          allowed = {'src','exemplos','biblioteca','evolucao','scripts','pesquisa','reports','research_notes'}
+          rootfiles = {'Cargo.toml','Cargo.lock','README.md','COMO_USAR.md','NORMAS.md','PADRAO_ENTREGA.md','REAPROVEITAR.md','regras.md','.gitignore'}
+          with zipfile.ZipFile('PLANTA_Engine_GitHub.zip') as z:
+              for i in z.infolist():
+                  p=pathlib.PurePosixPath(i.filename)
+                  if p.is_absolute() or '..' in p.parts or not p.parts or p.parts[0]!='planta-engine':
+                      raise ValueError(i.filename)
+                  if i.is_dir(): continue
+                  if stat.S_ISLNK(i.external_attr >> 16): raise ValueError(i.filename)
+                  rel=pathlib.PurePosixPath(*p.parts[1:])
+                  if not rel.parts: raise ValueError(i.filename)
+                  if rel.parts[0]=='.github': continue
+                  if rel.parts[0] not in allowed and str(rel) not in rootfiles: raise ValueError(i.filename)
+                  dest=pathlib.Path(*rel.parts)
+                  dest.parent.mkdir(parents=True,exist_ok=True)
+                  dest.write_bytes(z.read(i))
+          PY
+          test -f Cargo.toml && test -f src/main.rs
+      - name: Publish imported source
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm PLANTA_Engine_GitHub.zip
+          git add -A
+          git commit -m 'Import complete prepared PLANTA Rust engine'
+          git push origin HEAD:main
+      - name: Build and test complete engine
+        run: |
+          rustup default stable
+          cargo build --locked --release
+          cargo test --locked
+          target/release/planta conceber exemplos/concepcao_t3.json target/concepcao
+          target/release/planta target/concepcao/alternativa-01.json target/entrega
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: planta-linux-and-example
+          path: |
+            target/release/planta
+            target/concepcao/
+            target/entrega/
