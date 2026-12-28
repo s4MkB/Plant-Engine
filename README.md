@@ -23,4 +23,12 @@ O proprietário pretende disponibilizar o projecto em código aberto. A licença
 
 ## Estado
 
-A versão inicial compilou no GitHub Actions, com 32 testes aprovados e produção de desenhos. A integração de GeoRust passou 43 testes e dois cenários completos de concepção e desenho no run 52349243830. O lockfile desta compilação foi preservado. As alterações posteriores de topologia devem passar o CI bloqueado antes de entrar em main. A evolução em Rust está descrita em `evolucao/RUST_GEOMETRIA_V02.md`. Consultar também `evolucao/MATRIZ.md`, `evolucao/ARQUITECTURA.md` e `evolucao/VALIDACAO.md`.
+- Versão inicial: 32 testes aprovados e geração completa em Linux.
+- Versão 0.2: 48 testes aprovados e dois cenários completos. GeoRust, envolvente edificável, requisitos programáticos e topologia de paredes.
+- Versão 0.3: 55 testes aprovados, compilação optimizada e geração de T3, duplex e terreno irregular (GitHub Actions run 52353626053). Cargo.lock preserva as dependências exactas dessa execução.
+
+### Interoperabilidade CAD/BIM
+
+Cada entrega inclui IFC2x3 e IFC4, e desenhos de arquitectura, estrutura e fundações em DXF R12/2000/2013/2018. A unidade DXF é mm; IFC em m. O perfil R12 deve ser importado com 1 unidade = 1 mm. Use IFC2x3 como primeira opção no Archicad antigo e IFC4 quando a versão/tradutor o permitir. Os formatos foram verificados pelo motor; a abertura em Archicad, Revit e CYPECAD ainda requer ensaios externos, e não existe certificação EXPRESS/MVD. Não exporta PLN, RVT ou DWG nesta revisão.
+
+Ver [INTEROPERABILIDADE_V03](evolucao/INTEROPERABILIDADE_V03.md), [matriz de aceitação](evolucao/ACEITACAO_CAD_BIM.md) e [evolução geométrica](evolucao/RUST_GEOMETRIA_V02.md).
