@@ -196,13 +196,13 @@ fn nucleos(p:&Pedido,envelope:Option<&site::Envelope>)->Vec<(f64,Value)>{
     }
     r
 }
-fn referencias(v:&Value, biblioteca:&[crate::inspiracao::Planta], quartos:u32)->Vec<u32>{
+fn referencias(v:&Value, biblioteca:&[crate::inspiracao::Planta], quartos:u32,wcs:u32)->Vec<u32>{
     let ds:Vec<crate::Divisao>=serde_json::from_value(v["divisoes"].clone()).unwrap_or_default();
     let area:f64=ds.iter().map(|d|d.l*d.p).sum();
     let largura=ds.iter().map(|d|d.x+d.l).fold(0.,f64::max);
     let fundo=ds.iter().map(|d|d.y+d.p).fold(0.,f64::max);
     let aspecto=largura/fundo.max(0.01);
-    let mut p:Vec<_>=biblioteca.iter().filter(|p|p.q==quartos&&p.wc==2&&p.area>0.&&p.p>0.&&p.l>0.).collect();
+    let mut p:Vec<_>=biblioteca.iter().filter(|p|p.q==quartos&&p.wc==wcs&&p.area>0.&&p.p>0.&&p.l>0.).collect();
     let score=|p:&crate::inspiracao::Planta| {
         let l=crate::inspiracao::ler(p);
         let a=p.l/p.p;
@@ -267,7 +267,7 @@ pub(crate) fn executar(entrada:&str,saida:&str)->Result<(),Box<dyn std::error::E
     for (i,(nota,v)) in r.iter().enumerate() {
         let nome=format!("alternativa-{:02}.json",i+1);
         std::fs::write(path.join(&nome),serde_json::to_string_pretty(v)?)?;
-        indice.push(json!({"ficheiro":nome,"custo_heuristico":nota,"metricas":metricas(v),"familia":v["familia_concepcao"].as_str().unwrap_or("duas_alas"),"referencias_resplan":referencias(v,&biblioteca,p.quartos as u32),"referencias_apenas_inspiracao":true}));
+        indice.push(json!({"ficheiro":nome,"custo_heuristico":nota,"metricas":metricas(v),"familia":v["familia_concepcao"].as_str().unwrap_or("duas_alas"),"referencias_resplan":referencias(v,&biblioteca,p.quartos as u32,p.wcs as u32),"referencias_apenas_inspiracao":true}));
     }
     std::fs::write(path.join("indice.json"),serde_json::to_string_pretty(&indice)?)?;
     Ok(())
