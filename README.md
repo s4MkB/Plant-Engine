@@ -66,3 +66,9 @@ SAF 2.2.0 (perfil restrito de barras rectangulares): em projectos com perfil eur
 ## Moçambique — perfil normativo prioritário
 
 As entregas incluem `Normas_MZ.json`, `Normas_MZ.csv` e `Catalogo_normativo_MZ.json`. Este perfil acompanha a família estrutural escolhida, sem suprimir RSA/REBAP ou Eurocódigos, e distingue critérios, referências e lacunas. `planta normas-mz catalogo`, `planta engenharia agua-mz MODELO.json RESULTADO.json`, `planta normas-mz saneamento exemplos/saneamento_mz.json RESULTADO.json`. Consulte `evolucao/MOCAMBIQUE_NORMAS.md`. Não é certificação legal.
+
+## Concepção diversificada — revisão experimental
+
+O comando `conceber` mantém o gerador de duas alas e acrescenta, para T3 com dois WC, núcleos compactos com hall, suíte, sala lateral, ligação de serviço e famílias longitudinais com sala articuladora e dois distribuidores. Todas as alternativas são submetidas ao validador existente; a selecção privilegia famílias antes de preencher as restantes vagas. O índice indica família e até três referências ResPlan comparáveis, seleccionadas pela tipologia, área, proporção e indicador de janelas. São referências de inspiração, não plantas copiadas nem síntese automática dos polígonos da biblioteca. A diversidade ainda é limitada a templates ortogonais e não comprova pátios, varandas de serviço, mobiliário, compartimentos poligonais livres ou um complexo multifamiliar integrado.
+
+O comando `opcoes` deixa de rejeitar seis ou mais fogos por limite arbitrário: mantém a enumeração pequena e utiliza agrupamentos determinísticos para programas maiores, com pré-teste de área e limite computacional explícito de 10000. Continua a tratar blocos volumétricos com escadas independentes; não modela galerias colectivas nem demonstra que um lote específico comporta 14 fogos. O validador de vários pisos continua limitado a uma escada por piso. Não equivale a aprovação urbanística ou engenharia de execução.
