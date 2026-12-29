@@ -88,13 +88,43 @@ fn dispor(t: &Terreno, areas: &[f64], por_fila: usize) -> Option<Vec<(f64, f64, 
     (y <= t.recuo_frente + fundo + 0.01).then_some(r)
 }
 
+// Para programas maiores, evitar a enumeração de todas as partições (crescimento
+// combinatório). Agrupar por dimensão/tipologia, sem perder ou duplicar fogos.
+// As opções continuam a ser volumes; não representam galerias partilhadas.
+fn grupos_limitados(us:&[Unidade],altura:usize)->Vec<Vec<Vec<usize>>>{
+    if us.len()<=6{return grupos(us.len(),altura);}
+    let mut ordem:Vec<usize>=(0..us.len()).collect();
+    ordem.sort_by(|&a,&b|area(&us[b]).0.total_cmp(&area(&us[a]).0).then(a.cmp(&b)));
+    let mut r=Vec::new();
+    for k in 1..=altura.min(us.len()) {
+        r.push(ordem.chunks(k).map(|x|x.to_vec()).collect());
+        let n=us.len().div_ceil(k);
+        let mut g=vec![Vec::new();n];
+        for (i,&j) in ordem.iter().enumerate(){g[i%n].push(j);}
+        r.push(g);
+    }
+    r
+}
+
 pub fn gerar(pd: &Pedido) -> Result<(Vec<Unidade>, Vec<Opcao>), String> {
+    let t=&pd.terreno;
+    let n= pd.unidades.iter().try_fold(0usize,|a,u|a.checked_add(u.quantas as usize)).ok_or("Número de fogos excede capacidade de representação")?;
+    if n==0{return Err("Indique pelo menos uma habitação".into());}
+    if pd.unidades.iter().any(|u|u.quartos>100||u.suites>u.quartos){return Err("Programa de habitação inválido (quartos/suites)".into());}
+    if pd.pisos_max==0||pd.pisos_max>3{return Err("Este módulo suporta 1 a 3 pisos".into());}
+    if [t.largura,t.profundidade,t.recuo_lado,t.recuo_frente,t.recuo_fundo].iter().any(|x|!x.is_finite()||*x<0.)||t.largura<=2.*t.recuo_lado||t.profundidade<=t.recuo_frente+t.recuo_fundo{return Err("Terreno/recuos inválidos".into());}
+    if pd.indice_ocupacao_max.is_some_and(|i|!i.is_finite()||i<=0.||i>1.){return Err("Índice de ocupação inválido".into());}
+    let limite=(t.largura-2.*t.recuo_lado)*(t.profundidade-t.recuo_frente-t.recuo_fundo);
+    let limite=limite.min(pd.indice_ocupacao_max.unwrap_or(1.)*t.largura*t.profundidade);
+    let minimo:f64=pd.unidades.iter().map(|u|area(u).0*u.quantas as f64).sum();
+    if minimo>limite*pd.pisos_max as f64+1e-6{return Err("NÃO CABE pelo limite inferior de área; antes de escadas e circulação comum".into());}
+    // Limite de recursos explícito, não limite arquitectónico de fogos.
+    if n>10000{return Err("Capacidade computacional deste comando: 10000 fogos; subdividir o estudo".into());}
     let us: Vec<Unidade> = pd.unidades.iter().flat_map(|u| (1..=u.quantas).map(move |i| { let mut v = u.clone(); if u.quantas > 1 { v.nome = format!("{} {i}", u.nome); } v })).collect();
-    if us.is_empty() || us.len() > 6 { return Err("indique de 1 a 6 habitações".into()); }
     let t = &pd.terreno;
     let lote = t.largura * t.profundidade;
     let mut todas: Vec<Opcao> = Vec::new();
-    for g in grupos(us.len(), pd.pisos_max.clamp(1, 3) as usize) {
+    for g in grupos_limitados(&us, pd.pisos_max as usize) {
         for conf in [true, false] {
             let a = |i: usize| if conf { area(&us[i]).1 } else { area(&us[i]).0 };
             // os maiores blocos à frente
@@ -198,7 +228,7 @@ pub fn desenhar(pd: &Pedido, us: &[Unidade], ops: &[Opcao]) -> String {
 pub fn texto(us: &[Unidade], ops: &[Opcao]) -> String {
     let mut s = String::new();
     for u in us { let a = area(u); s += &format!("- {}: {} m² brutos com conforto, {} m² no mínimo\n", u.nome, n(a.1, 0), n(a.0, 0)); }
-    if ops.is_empty() { return s + "NÃO CABE: nenhum arranjo serve. Reduzir o programa, permitir mais um piso ou procurar um lote maior.\n"; }
+    if ops.is_empty() { return s + "SEM SOLUÇÃO nesta família de arranjos volumétricos. Não demonstra inviabilidade geral: estudar galerias comuns, outros arranjos ou rever programa.\n"; }
     for (i, o) in ops.iter().enumerate() {
         s += &format!("\n{} {}: {} (implantação {} m², livre {} m²)\n", if i == 0 { "RECOMENDADA" } else { "Opção" }, i + 1, o.tipo, n(o.implantacao, 0), n(o.quintal, 0));
         for p in &o.pros { s += &format!("  + {p}\n"); }
@@ -211,6 +241,12 @@ pub fn texto(us: &[Unidade], ops: &[Opcao]) -> String {
 #[cfg(test)]
 mod testes {
     use super::*;
+    #[test]
+    fn catorze_fogos_sem_perdas() {
+        let pd:Pedido=serde_json::from_str(r#"{"nome":"Teste 14","terreno":{"largura":40,"profundidade":50,"recuo_frente":2,"recuo_lado":1.5,"recuo_fundo":2},"pisos_max":2,"unidades":[{"nome":"T3","quartos":3,"quantas":2},{"nome":"K","quartos":0,"quantas":12}]}"#).unwrap();
+        let (us,ops)=gerar(&pd).unwrap(); assert_eq!(us.len(),14);assert!(!ops.is_empty());
+        for o in ops {let mut ids:Vec<_>=o.blocos.iter().flat_map(|b|b.unidades.iter().copied()).collect();ids.sort_unstable();assert_eq!(ids,(0..14).collect::<Vec<_>>());assert!(o.blocos.iter().all(|b|b.unidades.len()<=2));}
+    }
     #[test]
     fn duas_casas_e_kitnet() {
         let pd: Pedido = serde_json::from_str(include_str!("../exemplos/opcoes_2casas_kitnet.json")).unwrap();
