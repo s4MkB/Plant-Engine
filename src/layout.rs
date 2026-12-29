@@ -178,6 +178,57 @@ fn nucleo(p:&Pedido, envelope:Option<&site::Envelope>, w:f64,h:f64,a:f64,b:f64,c
     Some((w*h+0.8*b*hall,v))
 }
 
+
+// Faixa estreita: sala transversal articula dois distribuidores, em vez de
+// um corredor contínuo. A cozinha pode ficar em qualquer ala.
+fn faixa(p:&Pedido,envelope:Option<&site::Envelope>,w:f64,modo:usize)->Option<(f64,Value)> {
+    let t=&p.terreno;
+    let c=ceil10(p.programa.largura_corredor_livre_min+0.15);
+    let a=w-c;
+    if a<=2.15{return None;}
+    let es=espacos(p);
+    let ordem=if modo==0{[1,2,4,0,3,5]}else{[0,4,1,2,3,5]};
+    let h_s=ceil10((p.programa.area_sala_min/(w-0.15)+0.15).max(3.0));
+    let mut ds=Vec::new();
+    let mut ps=Vec::new();
+    let mut js=Vec::new();
+    let mut y=0.;
+    for ala in 0..2 {
+        let inicio=y;
+        let hall=if ala==0{"hall1"}else{"hall2"};
+        for &i in &ordem[ala*3..ala*3+3] {
+            let e=&es[i];
+            let h=profundidade(e,a);
+            ds.push(d(&e.id,&e.nome,e.tipo,0.,y,a,h));
+            let jw=if e.tipo=="wc"{0.6}else{((a-0.15)*(h-0.15)/9.6).max(1./1.2)};
+            if jw+0.3>h{return None;}
+            js.push(janela(&e.id,"esq",(h-jw)/2.,jw));
+            ps.push(porta(&e.id,hall,"dir",(h-0.9)/2.,0.9));
+            y+=h;
+        }
+        ds.push(d(hall,if ala==0{"Hall A"}else{"Hall B"},"corredor",a,inicio,c,y-inicio));
+        if ala==0{
+            ds.push(d("sala","Sala central","sala",0.,y,w,h_s));
+            ps.push(porta("sala","hall1","frente",a+(c-0.9)/2.,0.9));
+            ps.push(porta("sala","hall2","fundo",a+(c-0.9)/2.,0.9));
+            ps.push(porta("sala","fora","dir",0.35,0.9));
+            let jw=((w-0.15)*(h_s-0.15)/9.6).max(1./1.2);
+            if jw+0.3>h_s{return None;}
+            js.push(janela("sala","esq",(h_s-jw)/2.,jw));
+            y+=h_s;
+        }
+    }
+    let area=w*y;
+    if p.programa.area_bruta_max.is_some_and(|m|area>m+1e-8){return None;}
+    let geo:Vec<crate::Divisao>=serde_json::from_value(json!(ds)).ok()?;
+    let (x,z)=site::posicionar(t,envelope,&geo,w,y)?;
+    let v=json!({"nome":p.nome,"terreno":t,"casa":{"x":x,"y":z},"divisoes":ds,"portas":ps,"janelas":js,
+       "familia_concepcao":if modo==0{"sala_articuladora"}else{"servico_em_ala"}});
+    let proj:Projecto=serde_json::from_value(v.clone()).ok()?;
+    if !validar_tudo(&proj).is_empty(){return None;}
+    Some((area+0.8*c*(y-h_s),v))
+}
+
 fn nucleos(p:&Pedido,envelope:Option<&site::Envelope>)->Vec<(f64,Value)>{
     if p.quartos!=3||p.wcs!=2{return Vec::new();}
     let mut r=Vec::new();
@@ -192,6 +243,13 @@ fn nucleos(p:&Pedido,envelope:Option<&site::Envelope>)->Vec<(f64,Value)>{
                 }
             }}
         }}}
+        if let Some(v)=best{r.push(v);}
+    }
+    for modo in 0..2 {
+        let mut best:Option<(f64,Value)>=None;
+        for w in [5.5,5.7,6.0,6.4,6.8,7.2] {
+            if let Some(v)=faixa(p,envelope,w,modo){if best.as_ref().map_or(true,|x|v.0<x.0){best=Some(v);}}
+        }
         if let Some(v)=best{r.push(v);}
     }
     r
