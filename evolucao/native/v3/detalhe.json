@@ -1,0 +1,1 @@
+{"combinations":{"TEST-A":[[0,1.0],[1,1.0]],"TEST-B":[[0,1.0],[1,0.5]]},"rebar":[{"mark":"A1","member":1,"diameter_mm":16,"path_mm":[[200,0,0],[0,0,0],[0,0,700]]},{"mark":"A2","member":2,"diameter_mm":16,"path_mm":[[200,0,0],[0,0,0],[0,0,700]]}]}

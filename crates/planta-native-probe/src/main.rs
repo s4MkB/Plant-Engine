@@ -1,6 +1,8 @@
 //! Independent probes and restricted experimental native encoders.
 mod placement;
 mod cyp;
+mod asc;
+mod live;
 mod rof;
 mod marks;
 mod escritor;
@@ -61,7 +63,14 @@ fn main()->R<()>{
     let cmd=args.first().and_then(|v|v.to_str()).unwrap_or("");
     let report=match(cmd,args.len()){
         ("cyp-inspect",2)=>Some(cyp::run(p(1),None)?),
+        ("cyp-preserve",3)=>Some(cyp::preserve(p(1),p(2))?),
         ("cyp-repack",3)=>Some(cyp::run(p(1),Some(p(2)))?),
+        ("pln-add-wall",4)=>Some(rof::insert::add(p(1),p(2),p(3))?),
+        ("pln-logical",2)=>Some(rof::insert::logical(p(1))?),
+        ("archicad-check",3)=>Some(live::check(p(1),s(2)?.parse()?)?),
+        ("cype-detail",4)=>Some(asc::detail(p(1),p(2),p(3))?),
+        ("cype-asc-read",3)=>Some(asc::read(p(1),p(2))?),
+        ("cype-asc-write",3)=>Some(asc::write(p(1),p(2))?),
         ("pln-index",2)=>Some(rof::run(p(1),None)?),
         ("pln-graph",3)=>Some(rof::graph::run(p(1),p(2))?),
         ("pln-width",6)=>Some(rof::graph::width(p(1),s(2)?,s(3)?.parse()?,s(4)?.parse()?,p(5))?),

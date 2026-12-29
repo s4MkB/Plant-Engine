@@ -85,12 +85,27 @@ fn encode(d: &[u8], n: usize) -> R<Vec<u8>> {
     }
     Ok(buf)
 }
+// In two 2024 foundation variants the same 64-bit id brackets a
+// descriptor. Both copies, prefix and the target Mark must agree. Never
+// use this observation to select another class or to create an identity.
+fn foundation_at(d: &[u8], at: usize, id: u32) -> bool {
+    let key = (id as u64).to_le_bytes();
+    [335usize, 347].into_iter().any(|delta| {
+        let Some(i) = at.checked_sub(delta + 62) else {
+            return false;
+        };
+        d.get(i..i + 8) == Some(key.as_slice())
+            && d.get(i + 62..i + 70) == Some(key.as_slice())
+            && d.get(i + 56..i + 62) == Some(&[0xd3, 2, 1, 0, 0, 0])
+    })
+}
 fn patch(
     raw: &[u8],
     old: &str,
     new: &str,
     wide: bool,
     family_slot: bool,
+    foundation: Option<u32>,
 ) -> R<Option<(Vec<u8>, usize)>> {
     let flat = strip_layout_gaps(raw);
     // A separate 2020 family slot was observed on the two RE612 doors.
@@ -125,6 +140,7 @@ fn patch(
             .enumerate()
             .filter(|(_, w)| *w == key)
             .map(|(i, _)| i + prefix)
+            .filter(|&at| foundation.is_none_or(|id| foundation_at(&d, at, id)))
             .take(2)
             .collect();
         if !matches.is_empty() {
@@ -172,7 +188,8 @@ pub fn run(path: &Path, edit: Option<Edit>) -> R<Value> {
         r["marcas"] = json!(marks);
         return Ok(r);
     };
-    if !matches!(release, 2019 | 2020 | 2024)
+    if !(2019..=2027).contains(&release)
+        || f.basic_file_info()?.version != release
         || old == new
         || old.is_empty()
         || old.len() > 100
@@ -195,6 +212,18 @@ pub fn run(path: &Path, edit: Option<Edit>) -> R<Value> {
     }) {
         return Err("Mark de destino já encontrado".into());
     }
+    let foundation = (release == 2024
+        && expected
+            .get(&id)
+            .is_some_and(|row| row["class"] == "StructuralFoundation")
+        && expected.iter().any(|(k, v)| {
+            *k != id
+                && v["entries"].as_array().is_some_and(|rows| {
+                    rows.iter()
+                        .any(|p| p["parameter_id"] == -1001203 && p["value"] == old)
+                })
+        }))
+    .then_some(id);
     let row = expected.get_mut(&id).ok_or("Sem parâmetros")?;
     let mut changed = 0;
     for param in row["entries"].as_array_mut().ok_or("Lista ausente")? {
@@ -224,6 +253,7 @@ pub fn run(path: &Path, edit: Option<Edit>) -> R<Value> {
                 new,
                 release >= 2024,
                 family_slot,
+                foundation,
             )? {
                 if target.is_some() {
                     return Err("Múltiplas partições candidatas".into());
@@ -233,7 +263,9 @@ pub fn run(path: &Path, edit: Option<Edit>) -> R<Value> {
             }
         }
     }
-    r["perfil"] = json!(if slot {
+    r["perfil"] = json!(if foundation.is_some() {
+        "foundation_dual_id_2024"
+    } else if slot {
         "family_slot_2020"
     } else if release >= 2024 {
         "id64"
@@ -289,7 +321,7 @@ mod tests {
     fn bad_size() {
         let mut b = vec![0; 44];
         b.extend([31, 139, 8]);
-        assert!(patch(&b, "A", "B", false, false).is_err());
+        assert!(patch(&b, "A", "B", false, false, None).is_err());
     }
 }
 
@@ -349,4 +381,19 @@ pub fn graph(path: &Path, dir: &Path) -> R<Value> {
     )?;
     super::publish(dir, "graph.json", &b, &report)?;
     Ok(report)
+}
+
+#[cfg(test)]
+#[test]
+fn dual_identity_must_agree() {
+    for delta in [335, 347] {
+        let mut d = vec![0u8; 512];
+        d[..8].copy_from_slice(&512321u64.to_le_bytes());
+        d[56..62].copy_from_slice(&[0xd3, 2, 1, 0, 0, 0]);
+        d[62..70].copy_from_slice(&512321u64.to_le_bytes());
+        assert!(foundation_at(&d, delta + 62, 512321));
+        assert!(!foundation_at(&d, delta + 62, 512319));
+        d[62] ^= 1;
+        assert!(!foundation_at(&d, delta + 62, 512321));
+    }
 }

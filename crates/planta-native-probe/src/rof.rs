@@ -2,7 +2,9 @@
 //! revision 038e17e (container, packing, fields), independently encoded here.
 //! GUIDs below are in file order, not display order.
 use super::{hash, input, records, R};
+mod fit;
 pub(crate) mod graph;
+pub(crate) mod insert;
 use quicklz::{compress, decompress, CompressionLevel::Lvl1};
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -69,6 +71,12 @@ struct Index {
     records: Vec<Entry>,
     #[serde(skip)]
     expanded: usize,
+    #[serde(skip)]
+    digests: Option<Vec<[u8; 32]>>,
+    #[serde(skip)]
+    capture: BTreeMap<String, Vec<u8>>,
+    #[serde(skip)]
+    seen_guids: std::collections::BTreeSet<u128>,
 }
 #[derive(Serialize, Debug, PartialEq)]
 struct Entry {
@@ -321,6 +329,20 @@ fn walk(b: &mut [u8], idx: &mut Index, edit: &mut Option<Edit>, nested: bool) ->
                 return Err("BL fora dos limites".into());
             }
             idx.blocks += 1;
+            if let Some(ref mut hashes) = idx.digests {
+                use sha2::{Digest, Sha256};
+                hashes.push(Sha256::digest(&b[p..p + n]).into());
+            }
+            if n >= 32 && !idx.capture.is_empty() {
+                let key = guid(b, p + 11)?;
+                idx.seen_guids.insert(key);
+                if let Some(dst) = idx.capture.get_mut(&format!("{key:032x}")) {
+                    if !dst.is_empty() {
+                        return Err("GUID BL duplicado".into());
+                    }
+                    *dst = b[p..p + n].to_vec();
+                }
+            }
             record(&mut b[p..p + n], idx, edit)?;
             p += n;
         } else if tag == GROUP && !nested {
@@ -360,7 +382,10 @@ fn walk(b: &mut [u8], idx: &mut Index, edit: &mut Option<Edit>, nested: bool) ->
                     let v = if orig[plain] == *data {
                         b[packed].to_vec()
                     } else {
-                        literals(&b[packed], data).unwrap_or_else(|| compress(data, Lvl1))
+                        literals(&b[packed.clone()], data).unwrap_or_else(|| {
+                            let v = compress(data, Lvl1);
+                            fit::fit(&v, data, packed.len()).unwrap_or(v)
+                        })
                     };
                     out.extend((v.len() as u32).to_le_bytes());
                     out.extend(v)

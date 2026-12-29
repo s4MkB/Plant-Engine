@@ -94,7 +94,7 @@ pub(super) fn section(kind: &str, b: &[u8]) -> Option<[f64; 4]> {
     }
     None
 }
-fn network(idx: &Index) -> R<Value> {
+pub(super) fn network(idx: &Index) -> R<Value> {
     let by: BTreeMap<_, _> = idx.records.iter().map(|r| (&r.guid, r)).collect();
     if by.len() != idx.records.len() {
         return Err("GUID repetido".into());
@@ -186,7 +186,7 @@ fn cells(l: f64, z: f64, h: f64, cuts: &[[f64; 4]]) -> R<Vec<[f64; 4]>> {
     }
     Ok(out)
 }
-fn geometry(idx: &Index) -> R<Value> {
+pub(super) fn geometry(idx: &Index) -> R<Value> {
     let by: BTreeMap<_, _> = idx.records.iter().map(|r| (&r.guid, r)).collect();
     let mut walls = vec![];
     let mut skipped = vec![];

@@ -1,0 +1,12 @@
+
+running 8 tests
+test analytical_fixture ... ok
+test cype_reference ... ok
+test insert_and_reread ... ok
+test original_wall_mark ... ok
+test reject_fake_extensions ... ok
+test storey_utf16_and_preservation ... ok
+test original_openings ... ok
+test formerly_rejected_windows ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 44.79s

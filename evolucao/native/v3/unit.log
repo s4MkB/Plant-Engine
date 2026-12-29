@@ -1,0 +1,34 @@
+
+running 30 tests
+test asc::tests::consistency ... ok
+test cyp::tests::names ... ok
+test escritor::tests::rof_blocos_roundtrip ... ok
+test cype::tests::obras_multificheiro ... ok
+test escritor::tests::rof_tamanho_zero ... ok
+test cype::tests::subpastas_dat ... ok
+test escritor::tests::rof_truncamento ... ok
+test escritor::tests::ifc_count_spaces ... ok
+test live::tests::mock_graphisoft ... ok
+test marks::dual_identity_must_agree ... ok
+test marks::tests::bad_size ... ok
+test placement::tests::rotation_and_scale ... ok
+test records::tests::mask_roundtrip ... ok
+test records::tests::polygon_com_furo ... ok
+test cyp::tests::integrity ... ok
+test records::tests::rvt_typed_edit ... ok
+test cyp::tests::roundtrip ... ok
+test records::tests::rvt_unknown_tail ... ok
+test records::tests::scalar_exact ... ok
+test records::tests::truncado_rejeitado ... ok
+test records::tests::viga_obliqua ... ok
+test rof::graph::tests::invalid ... ok
+test rof::graph::tests::overlap ... ok
+test rof::tests::links_one ... ok
+test rof::tests::truncated ... ok
+test rof::tests::qlz ... ok
+test tests::contentor_rof_sintetico ... ok
+test tests::falso_pln_rejeitado ... ok
+test rof::fit::tests::tail ... ok
+test marks::tests::gzip_fit ... ok
+
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s

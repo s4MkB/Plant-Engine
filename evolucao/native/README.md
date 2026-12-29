@@ -1,10 +1,12 @@
 # PLANTA • Escrita experimental de registos nativos
 
+**V3** Consulte [resultados e limites actuais](v3/README.md). A matriz abaixo documenta a fase anterior.
+
 Veja também [edição de vãos, geometria local e índices RVT](GRAFO.md).
 
 Ensaio de 29 de Dezembro de 2026. Cada operação exige uma origem e um directório de saída inexistente. Não há criação autónoma de uma base de dados de projecto. As extensões experimentais servem para ensaio em cópias descartáveis. Nunca usar os resultados para obra, cálculo ou substituição do original.
 
-## Matriz de compatibilidade
+## Matriz de compatibilidade anterior à V3
 
 | Produto e versão | O que foi observado | Escrita relida pelo laboratório | Projecto novo ou abertura oficial |
 |---|---|---|---|

@@ -172,3 +172,123 @@ fn original_openings() {
     }
     fs::remove_dir_all(d).unwrap()
 }
+
+fn fixture(name: &str) -> std::path::PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../evolucao/native/v3")
+        .join(name)
+}
+#[test]
+fn analytical_fixture() {
+    let d = root("analysis");
+    let src = fixture("fundacao.json");
+    let r = cli(&["cype-asc-write", path(&src), path(&d.join("asc"))], true);
+    assert_eq!(r["apoios"], 2);
+    let r = cli(
+        &[
+            "cype-detail",
+            path(&src),
+            path(&fixture("detalhe.json")),
+            path(&d.join("local")),
+        ],
+        true,
+    );
+    assert_eq!(r["varoes"], 2);
+    let v: Value =
+        serde_json::from_slice(&fs::read(d.join("local/detalhe.json")).unwrap()).unwrap();
+    assert_eq!(v["armaduras"][0]["comprimento_eixo_mm"], 900.0);
+    assert_eq!(v["reaccoes"][0]["componentes"][4], 14.0);
+    assert_eq!(v["reaccoes"][3]["componentes"][4], 12.0);
+    fs::remove_dir_all(d).unwrap();
+}
+#[test]
+#[ignore = "official ASC reference files via PLANTA_ASC"]
+fn cype_reference() {
+    let d = root("cype");
+    let src = std::env::var("PLANTA_ASC").unwrap();
+    let r = cli(&["cype-asc-read", &src, path(&d.join("decoded"))], true);
+    assert_eq!(r["igualdade_binaria"], true);
+    assert_eq!(r["reaccoes"], 560);
+    cli(
+        &[
+            "cype-asc-write",
+            path(&d.join("decoded/modelo.json")),
+            path(&d.join("encoded")),
+        ],
+        true,
+    );
+    for n in ["NUDOS.asc", "BARRAS.asc", "REAC.asc"] {
+        assert_eq!(
+            fs::read(Path::new(&src).join(n)).unwrap(),
+            fs::read(d.join("encoded").join(n)).unwrap()
+        )
+    }
+    fs::remove_dir_all(d).unwrap()
+}
+#[test]
+#[ignore = "Archicad 28 INT and USA via PLANTA_INT and PLANTA_USA"]
+fn insert_and_reread() {
+    let d = root("add");
+    for (env, spec, count) in [
+        ("PLANTA_INT", "wall.json", 121),
+        ("PLANTA_USA", "usa-wall.json", 131),
+    ] {
+        let src = std::env::var(env).unwrap();
+        let dest = d.join(env);
+        let r = cli(
+            &["pln-add-wall", &src, path(&fixture(spec)), path(&dest)],
+            true,
+        );
+        assert_eq!(r["depois"]["paredes_com_piso"], count);
+        assert!((r["geometria_local"]["volume_local_m3"].as_f64().unwrap() - 2.4).abs() < 1e-9);
+        let g = cli(
+            &["pln-logical", path(&dest.join("parede.experimental.pln"))],
+            true,
+        );
+        assert_eq!(g["indice"], r["depois"]);
+        assert_eq!(g["ficheiro"], r["saida"]);
+        cli(
+            &[
+                "pln-add-wall",
+                path(&dest.join("parede.experimental.pln")),
+                path(&fixture(spec)),
+                path(&d.join("reject")),
+            ],
+            false,
+        );
+    }
+    fs::remove_dir_all(d).unwrap();
+}
+#[test]
+#[ignore = "Archicad 28 INT via PLANTA_INT"]
+fn formerly_rejected_windows() {
+    let src = std::env::var("PLANTA_INT").unwrap();
+    let d = root("windows");
+    let g = cli(&["pln-logical", &src], true);
+    for id in [
+        "d61c787ee5921e4a948315d8bd4d95f0",
+        "e7931198975799489e3efab4ec1762ad",
+    ] {
+        let dest = d.join(id);
+        let back = d.join(format!("back-{id}"));
+        cli(&["pln-width", &src, id, "0.9", "0.8375", path(&dest)], true);
+        cli(
+            &[
+                "pln-width",
+                path(&dest.join("vao.experimental.pln")),
+                id,
+                "0.8375",
+                "0.9",
+                path(&back),
+            ],
+            true,
+        );
+        let result = cli(
+            &["pln-logical", path(&back.join("vao.experimental.pln"))],
+            true,
+        );
+        assert!(g["sha256_sequencia_bl"].is_string());
+        assert_eq!(result["sha256_sequencia_bl"], g["sha256_sequencia_bl"]);
+    }
+    fs::remove_dir_all(d).unwrap()
+}

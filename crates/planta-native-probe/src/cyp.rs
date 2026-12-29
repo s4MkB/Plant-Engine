@@ -197,3 +197,41 @@ mod tests {
         assert!(inflate(&data).is_err())
     }
 }
+
+/// Preserve every member of an existing profile 3/1, even if it is opaque.
+/// The inputs are never extracted, edited, or labelled as calculated work.
+pub fn preserve(src: &Path, out: &Path) -> R<Value> {
+    let raw = input(src)?;
+    let b = inflate(&raw)?;
+    let a = Archive::decode(&b)?;
+    let mut roles = BTreeSet::new();
+    let mut count = BTreeSet::new();
+    for (name, bytes) in &a.items {
+        let path = name.to_lowercase().replace('\\', "/");
+        let mut parts = path.rsplit('/');
+        let leaf = parts.next().unwrap_or_default();
+        if leaf.is_empty() {
+            return Err("Nome vazio".into());
+        }
+        for parent in parts {
+            for role in ["dat", "res"] {
+                if parent == role || parent.ends_with(&format!(".{role}")) {
+                    roles.insert(role);
+                }
+            }
+        }
+        for ext in ["c3e", "c3p", "dat", "res", "cbim"] {
+            if leaf.ends_with(&format!(".{ext}")) {
+                count.insert((ext, hash(name.as_bytes()), bytes.len(), hash(bytes)));
+            }
+        }
+    }
+    let buf = a.write()?;
+    let restored = inflate(&buf)?;
+    if restored != b || Archive::decode(&restored)? != a {
+        return Err("Diferença interna CYP".into());
+    }
+    let report = json!({"schema":"planta.cyp-preserve/1","origem":hash(&raw),"saida":hash(&buf),"perfil":[3,1],"membros":a.items.len(),"pastas":roles,"ficheiros_seleccionados":count,"igualdade_descomprimida":true,"cria_obra":false,"recalcula":false,"abertura":"nao_testada"});
+    super::publish(out, "preservado.experimental.cyp", &buf, &report)?;
+    Ok(report)
+}
