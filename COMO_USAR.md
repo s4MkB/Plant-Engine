@@ -79,6 +79,15 @@ Validado com IfcOpenShell. Não leva as armaduras nem as instalações.
 Recebe o lote, os recuos, os pisos permitidos e as habitações pedidas (0 quartos = kitnet). Devolve até 3 arranjos com
 esquema (`Opcoes.pdf`), prós, contras e a recomendação. São volumes de implantação, ainda não plantas.
 
+A quantidade de habitações é definida em `unidades[].quantas` (por omissão, uma).
+Para pedir dois T3 e doze kitnets no mesmo projecto, use
+`"unidades": [{"nome":"T3","quartos":3,"quantas":2},{"nome":"Kitnet","quartos":0,"quantas":12}]`.
+Até seis habitações o motor ensaia todos os agrupamentos por pisos. Acima disso
+experimenta pilhas de uma a três habitações, agrupadas por área, e disposições em filas.
+Em terrenos muito largos selecciona larguras de fila representativas. Todas as opções
+apresentadas incluem o programa completo. Uma pesquisa sem resultado é registada
+em `Opcoes.txt`. A pesquisa usa o rectângulo do lote e os recuos indicados.
+
 ## O que o motor ainda não faz
 
 - Análise sísmica dinâmica (espectro, modos). As forças são estáticas e os coeficientes são de estudo prévio.

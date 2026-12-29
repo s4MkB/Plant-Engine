@@ -424,10 +424,19 @@ fn gerar_opcoes(pedido: &str, pasta: &std::path::Path) -> saida::R {
     let pd: opcoes::Pedido = serde_json::from_str(&std::fs::read_to_string(pedido)?)?;
     let (us, ops) = opcoes::gerar(&pd)?;
     std::fs::create_dir_all(pasta)?;
-    let t = opcoes::texto(&us, &ops);
+    let t = opcoes::texto(&pd, &us, &ops);
     println!("{}\n{t}", pd.nome);
     std::fs::write(pasta.join("Opcoes.txt"), &t)?;
-    if !ops.is_empty() { saida::folha(&saida::fontes(), pasta, "Opcoes", &opcoes::desenhar(&pd, &us, &ops), 1.0)?; }
+    if ops.is_empty() {
+        for nome in ["Opcoes.svg", "Opcoes.png", "Opcoes.pdf"] {
+            match std::fs::remove_file(pasta.join(nome)) {
+                Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e.into()),
+                _ => {}
+            }
+        }
+    } else {
+        saida::folha_opcoes(pasta, &opcoes::desenhar(&pd, &us, &ops))?;
+    }
     Ok(())
 }
 

@@ -13,8 +13,9 @@ pub struct Unidade {
     #[serde(default)] pub suites: u32,
     #[serde(default)] pub garagem: u32,
     #[serde(default)] pub lavandaria: bool,
-    #[serde(default = "um")] pub quantas: u32,
+    #[serde(default = "uma_unidade")] pub quantas: usize,
 }
+fn uma_unidade() -> usize { 1 }
 fn um() -> u32 { 1 }
 #[derive(Deserialize)]
 pub struct Pedido {
@@ -65,6 +66,49 @@ fn grupos(n: usize, altura: usize) -> Vec<Vec<Vec<usize>>> {
     r
 }
 
+// O limiar escolhe o algoritmo e não restringe o programa habitacional.
+const LIMIAR_EXAUSTIVO: usize = 6;
+
+fn agrupamentos(areas: &[(f64, f64)], altura: usize) -> Vec<Vec<Vec<usize>>> {
+    if areas.len() <= LIMIAR_EXAUSTIVO { return grupos(areas.len(), altura); }
+    // Experimentar cada altura com unidades de área semelhante juntas.
+    // A ordenação pela segunda área resolve empates de forma reprodutível.
+    let mut indices: Vec<_> = (0..areas.len()).collect();
+    indices.sort_by(|&a, &b| areas[b].0.total_cmp(&areas[a].0).then(areas[b].1.total_cmp(&areas[a].1)));
+    let mut arranjos = Vec::new();
+    for pisos in 1..=altura {
+        arranjos.push(indices.chunks(pisos).map(<[usize]>::to_vec).collect());
+        if pisos > 1 {
+            // Permitir que a última pilha de cada dimensão fique incompleta.
+            let separados: Vec<_> = indices.chunk_by(|a, b| areas[*a] == areas[*b])
+                .flat_map(|iguais| iguais.chunks(pisos).map(<[usize]>::to_vec)).collect();
+            if arranjos.last() != Some(&separados) { arranjos.push(separados); }
+        }
+    }
+    arranjos
+}
+
+fn larguras_de_fila(blocos: usize, largura: f64, fundo: f64) -> Vec<usize> {
+    // Cada bloco tem pelo menos 3 m nas duas direcções e as filas partilham pátios.
+    let max_filas = (((fundo + PATIO + 0.01) / (3.0 + PATIO)).floor() as usize).max(1);
+    let min = blocos.div_ceil(max_filas);
+    let max = blocos.min((largura / 3.0).floor() as usize);
+    if min > max { return Vec::new(); }
+    // Em lotes muito largos, amostrar larguras sem repetir um varrimento
+    // quadrático. Incluir as extremidades e a proporção do lote.
+    const INTERVALOS: usize = 48;
+    if max - min <= INTERVALOS { return (min..=max).collect(); }
+    let centro = ((blocos as f64 * largura / fundo).sqrt().round() as usize).clamp(min, max);
+    let mut valores = vec![centro, centro.saturating_sub(1).max(min), centro.saturating_add(1).min(max)];
+    for i in 0..=INTERVALOS {
+        let distancia = (max - min) as u128 * i as u128 / INTERVALOS as u128;
+        valores.push(min + distancia as usize);
+    }
+    valores.sort_unstable();
+    valores.dedup();
+    valores
+}
+
 /// Dispõe os blocos em filas de `por_fila`; None se não cabem.
 fn dispor(t: &Terreno, areas: &[f64], por_fila: usize) -> Option<Vec<(f64, f64, f64, f64)>> {
     let filas: Vec<&[f64]> = areas.chunks(por_fila).collect();
@@ -89,14 +133,35 @@ fn dispor(t: &Terreno, areas: &[f64], por_fila: usize) -> Option<Vec<(f64, f64, 
 }
 
 pub fn gerar(pd: &Pedido) -> Result<(Vec<Unidade>, Vec<Opcao>), String> {
-    let us: Vec<Unidade> = pd.unidades.iter().flat_map(|u| (1..=u.quantas).map(move |i| { let mut v = u.clone(); if u.quantas > 1 { v.nome = format!("{} {i}", u.nome); } v })).collect();
-    if us.is_empty() || us.len() > 6 { return Err("indique de 1 a 6 habitações".into()); }
+    let total = pd.unidades.iter().try_fold(0usize, |n, u| n.checked_add(u.quantas))
+        .ok_or("total de habitações excede a capacidade desta plataforma")?;
+    if total == 0 { return Err("indique pelo menos uma habitação".into()); }
     let t = &pd.terreno;
     let lote = t.largura * t.profundidade;
+    let altura = pd.pisos_max.clamp(1, 3) as usize;
+    let largura = (t.largura - 2.0 * t.recuo_lado).max(0.0);
+    let fundo = (t.profundidade - t.recuo_frente - t.recuo_fundo).max(0.0);
+    let limite = (largura * (fundo + 0.01)).min(pd.indice_ocupacao_max.unwrap_or(f64::INFINITY) * lote);
+    // Um pedido muito denso pode ser avaliado sem criar milhões de cópias.
+    let area_minima: f64 = pd.unidades.iter().filter(|u| u.quantas > 0)
+        .map(|u| area(u).0 * u.quantas as f64).sum();
+    if total > LIMIAR_EXAUSTIVO && area_minima > limite * altura as f64 + 1e-6 {
+        return Ok((Vec::new(), Vec::new()));
+    }
+    let mut us = Vec::new();
+    us.try_reserve_exact(total).map_err(|_| "memória insuficiente para representar as habitações")?;
+    for u in &pd.unidades {
+        for i in 1..=u.quantas {
+            let mut v = u.clone();
+            if u.quantas > 1 { v.nome = format!("{} {i}", u.nome); }
+            us.push(v);
+        }
+    }
+    let dimensoes: Vec<_> = us.iter().map(area).collect();
     let mut todas: Vec<Opcao> = Vec::new();
-    for g in grupos(us.len(), pd.pisos_max.clamp(1, 3) as usize) {
+    for g in agrupamentos(&dimensoes, altura) {
         for conf in [true, false] {
-            let a = |i: usize| if conf { area(&us[i]).1 } else { area(&us[i]).0 };
+            let a = |i: usize| if conf { dimensoes[i].1 } else { dimensoes[i].0 };
             // os maiores blocos à frente
             let mut g = g.clone();
             let pegada = |b: &Vec<usize>| b.iter().map(|&i| a(i)).fold(0.0, f64::max) + if b.len() > 1 { ESCADA_EXT } else { 0.0 };
@@ -105,9 +170,8 @@ pub fn gerar(pd: &Pedido) -> Result<(Vec<Unidade>, Vec<Opcao>), String> {
             let areas: Vec<f64> = g.iter().map(pegada).collect();
             let implantacao: f64 = areas.iter().sum();
             if pd.indice_ocupacao_max.is_some_and(|i| implantacao > i * lote) { continue; }
-            for por_fila in 1..=g.len() {
+            for por_fila in larguras_de_fila(g.len(), largura, fundo) {
                 let Some(caixas) = dispor(t, &areas, por_fila) else { continue };
-                let blocos: Vec<Bloco> = caixas.iter().zip(&g).map(|(c, u)| Bloco { x: c.0, y: c.1, l: c.2, p: c.3, unidades: u.clone() }).collect();
                 let filas = g.len().div_ceil(por_fila);
                 let altura = g.iter().map(Vec::len).max().unwrap();
                 let quintal = lote - implantacao - if filas > 1 { PASSAGEM * t.profundidade * 0.5 } else { 0.0 };
@@ -129,14 +193,16 @@ pub fn gerar(pd: &Pedido) -> Result<(Vec<Unidade>, Vec<Opcao>), String> {
                 if por_fila > 1 && g.len() > 1 { pros.push("Parede comum entre blocos poupa alvenaria.".to_string()); contras.push("Cada habitação perde uma fachada para janelas.".to_string()); }
                 if quintal < 80.0 { contras.push(format!("Só {} m² livres: confirmar fossa e infiltração.", n(quintal, 0))); } else { pros.push(format!("{} m² livres para quintal, fossa e infiltração.", n(quintal, 0))); }
                 let nota = if conf { 100.0 } else { 40.0 } - 12.0 * em_cima as f64 - 10.0 * atras as f64 + quintal.min(200.0) / 10.0 - if quintal < 80.0 { 20.0 } else { 0.0 } - 3.0 * (g.len() - 1) as f64;
+                if let Some(i) = todas.iter().position(|o| o.tipo == tipo) {
+                    if todas[i].nota >= nota { continue; }
+                    todas.remove(i);
+                }
+                let blocos: Vec<Bloco> = caixas.iter().zip(&g).map(|(c, u)| Bloco { x: c.0, y: c.1, l: c.2, p: c.3, unidades: u.clone() }).collect();
                 todas.push(Opcao { tipo, blocos, confortavel: conf, implantacao, quintal, nota, pros, contras });
             }
         }
     }
     todas.sort_by(|a, b| b.nota.total_cmp(&a.nota));
-    // uma opção por tipo de arranjo
-    let mut vistos: Vec<String> = Vec::new();
-    todas.retain(|o| { let novo = !vistos.contains(&o.tipo); vistos.push(o.tipo.clone()); novo });
     todas.truncate(3);
     Ok((us, todas))
 }
@@ -195,10 +261,19 @@ pub fn desenhar(pd: &Pedido, us: &[Unidade], ops: &[Opcao]) -> String {
     f.fechar(fim + 30.0)
 }
 
-pub fn texto(us: &[Unidade], ops: &[Opcao]) -> String {
+pub fn texto(pd: &Pedido, us: &[Unidade], ops: &[Opcao]) -> String {
     let mut s = String::new();
-    for u in us { let a = area(u); s += &format!("- {}: {} m² brutos com conforto, {} m² no mínimo\n", u.nome, n(a.1, 0), n(a.0, 0)); }
-    if ops.is_empty() { return s + "NÃO CABE: nenhum arranjo serve. Reduzir o programa, permitir mais um piso ou procurar um lote maior.\n"; }
+    let total: usize = pd.unidades.iter().map(|u| u.quantas).sum();
+    if total > LIMIAR_EXAUSTIVO {
+        s += &format!("Programa: {total} habitações.\n");
+        for u in pd.unidades.iter().filter(|u| u.quantas > 0) {
+            let a = area(u);
+            s += &format!("- {} × {}: {} m² brutos com conforto, {} m² no mínimo por habitação\n", u.quantas, u.nome, n(a.1, 0), n(a.0, 0));
+        }
+    } else {
+        for u in us { let a = area(u); s += &format!("- {}: {} m² brutos com conforto, {} m² no mínimo\n", u.nome, n(a.1, 0), n(a.0, 0)); }
+    }
+    if ops.is_empty() { return s + "Nenhum dos arranjos estudados acomoda o programa completo com os parâmetros indicados.\n"; }
     for (i, o) in ops.iter().enumerate() {
         s += &format!("\n{} {}: {} (implantação {} m², livre {} m²)\n", if i == 0 { "RECOMENDADA" } else { "Opção" }, i + 1, o.tipo, n(o.implantacao, 0), n(o.quintal, 0));
         for p in &o.pros { s += &format!("  + {p}\n"); }
@@ -225,5 +300,59 @@ mod testes {
             }
             assert_eq!(o.blocos.iter().map(|b| b.unidades.len()).sum::<usize>(), 3);
         }
+    }
+
+    fn pedido(total: usize, lado: f64) -> Pedido {
+        serde_json::from_value(serde_json::json!({
+            "nome": "Ensaio de ocupação",
+            "terreno": {"largura": lado, "profundidade": lado, "recuo_frente": 2.0,
+                        "recuo_fundo": 2.0, "recuo_lado": 1.0},
+            "pisos_max": 2, "indice_ocupacao_max": 0.75,
+            "unidades": [{"nome":"T3", "quartos":3, "quantas":2},
+                         {"nome":"Kitnet", "quantas":total - 2}]
+        })).unwrap()
+    }
+
+    #[test]
+    fn cada_habitacao_ocorre_uma_vez_por_opcao() {
+        for (total, lado) in [(6, 50.0), (7, 50.0), (14, 50.0), (120, 120.0), (1000, 250.0)] {
+            let pd = pedido(total, lado);
+            let (us, ops) = gerar(&pd).unwrap();
+            assert_eq!(us.len(), total);
+            assert_eq!(us.last().unwrap().nome, format!("Kitnet {}", total - 2));
+            assert!((1..=3).contains(&ops.len()));
+            for o in ops {
+                let mut ids = Vec::new();
+                assert!(o.implantacao <= lado * lado * 0.75);
+                for b in o.blocos {
+                    assert!((1..=2).contains(&b.unidades.len()));
+                    assert!(b.x >= 1.0 && b.x + b.l <= lado - 1.0 + 0.01);
+                    assert!(b.y >= 2.0 && b.y + b.p <= lado - 2.0 + 0.01);
+                    ids.extend(b.unidades);
+                }
+                ids.sort_unstable();
+                assert!(ids.into_iter().eq(0..total));
+            }
+        }
+    }
+
+    #[test]
+    fn lote_pequeno_conserva_o_total_no_relatorio() {
+        let total = 1_000_000_000;
+        let pd = pedido(total, 16.0);
+        let (us, ops) = gerar(&pd).unwrap();
+        assert!(ops.is_empty() && us.is_empty());
+        let relatorio = texto(&pd, &us, &ops);
+        assert!(relatorio.contains("1000000000 habitações"));
+        assert!(relatorio.contains("Nenhum dos arranjos"));
+    }
+
+    #[test]
+    fn programa_vazio_e_soma_excessiva() {
+        let mut pd = pedido(14, 50.0);
+        pd.unidades[1].quantas = usize::MAX;
+        assert!(gerar(&pd).is_err());
+        for unidade in &mut pd.unidades { unidade.quantas = 0; }
+        assert!(gerar(&pd).is_err());
     }
 }
