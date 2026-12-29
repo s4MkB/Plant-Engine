@@ -106,6 +106,12 @@ fn original_wall_mark() {
     assert_ne!(receipt["sha256"], receipt["sha256_saida"]);
     cli(&args, false);
     let output = dest.join("marca.experimental.rvt");
+    let a = cli(&["rvt-graph", &src, path(&d.join("before"))], true);
+    let b = cli(&["rvt-graph", path(&output), path(&d.join("after"))], true);
+    for k in ["sha256_identidades", "sha256_relacoes"] {
+        assert!(a[k].is_string());
+        assert_eq!(a[k], b[k]);
+    }
     let back = d.join("back");
     cli(
         &[
@@ -118,5 +124,51 @@ fn original_wall_mark() {
         ],
         true,
     );
+    fs::remove_dir_all(d).unwrap()
+}
+
+#[test]
+#[ignore = "requires Archicad 28 INT via PLANTA_INT"]
+fn original_openings() {
+    let d = root("openings");
+    let src = std::env::var("PLANTA_INT").unwrap();
+    let g = cli(&["pln-graph", &src, path(&d.join("index"))], true);
+    assert_eq!(
+        g["fonte"],
+        "6bbebbf22ef729aca0d085e3478445edcbf1915d4429258f766ec758dfd85ee0"
+    );
+    assert_eq!(g["registos_reserializados"], 966);
+    assert_eq!(g["indice"]["vaos_com_suporte"], 70);
+    for (id, a, b) in [
+        ("7625b0dfe2e22247afabb72ffb87a74e", "1", "0.9375"),
+        (
+            "5110cbd8256dfa40a658755443091e17",
+            "1.4999999999999982",
+            "1.4374999999999982",
+        ),
+    ] {
+        let dest = d.join(id);
+        let back = d.join(format!("back-{id}"));
+        let r = cli(&["pln-width", &src, id, a, b, path(&dest)], true);
+        assert_eq!(g["indice"], r["indice"]);
+        assert!(
+            r["volume_local_depois"].as_f64().unwrap() > r["volume_local_antes"].as_f64().unwrap()
+        );
+        cli(
+            &[
+                "pln-width",
+                path(&dest.join("vao.experimental.pln")),
+                id,
+                b,
+                a,
+                path(&back),
+            ],
+            true,
+        );
+        assert_eq!(
+            fs::read(&src).unwrap(),
+            fs::read(back.join("vao.experimental.pln")).unwrap()
+        );
+    }
     fs::remove_dir_all(d).unwrap()
 }

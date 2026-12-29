@@ -1,28 +1,30 @@
 
-running 24 tests
+running 26 tests
 test cyp::tests::names ... ok
+test escritor::tests::ifc_count_spaces ... ok
 test escritor::tests::rof_tamanho_zero ... ok
 test escritor::tests::rof_truncamento ... ok
 test escritor::tests::rof_blocos_roundtrip ... ok
-test escritor::tests::ifc_count_spaces ... ok
-test cyp::tests::roundtrip ... ok
 test cype::tests::obras_multificheiro ... ok
-test marks::tests::bad_size ... ok
-test cype::tests::subpastas_dat ... ok
-test records::tests::mask_roundtrip ... ok
 test placement::tests::rotation_and_scale ... ok
-test records::tests::polygon_com_furo ... ok
+test marks::tests::bad_size ... ok
 test cyp::tests::integrity ... ok
-test records::tests::rvt_unknown_tail ... ok
-test records::tests::rvt_typed_edit ... ok
-test records::tests::truncado_rejeitado ... ok
+test cype::tests::subpastas_dat ... ok
+test records::tests::polygon_com_furo ... ok
+test cyp::tests::roundtrip ... ok
 test records::tests::scalar_exact ... ok
+test records::tests::mask_roundtrip ... ok
+test records::tests::rvt_typed_edit ... ok
+test records::tests::rvt_unknown_tail ... ok
+test rof::graph::tests::invalid ... ok
+test records::tests::truncado_rejeitado ... ok
 test records::tests::viga_obliqua ... ok
+test rof::graph::tests::overlap ... ok
 test rof::tests::truncated ... ok
-test tests::falso_pln_rejeitado ... ok
 test rof::tests::qlz ... ok
+test tests::falso_pln_rejeitado ... ok
 test tests::contentor_rof_sintetico ... ok
 test rof::tests::links_one ... ok
 test marks::tests::gzip_fit ... ok
 
-test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s

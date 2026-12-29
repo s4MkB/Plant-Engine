@@ -117,6 +117,26 @@ pub fn run(p: &Path, dir: Option<&Path>) -> R<Value> {
             .count()
     };
     let mut r = json!({"schema":"planta.cyp/1","sha256":hash(&raw),"perfil":[3,1],"codigo_opaco":a.code,"entradas":a.items.len(),"c3e":suffix(".c3e"),"cbim":suffix(".cbim"),"bytes_internos":b.len(),"sha256_interno":hash(&b),"estado":"envelope_lido","abertura_cype":"nao_testada","cria_obra":false});
+    // Never expose absolute paths from third-party samples. Distinguish
+    // folder roles and possible companion files without assuming their schema.
+    let mut parts = vec![];
+    for (name, data) in &a.items {
+        let lower = name.replace('\\', "/").to_lowercase();
+        let leaf = lower.rsplit('/').next().unwrap_or_default();
+        let ext = leaf.rsplit_once('.').map(|p| p.1).unwrap_or("");
+        let role = match ext {
+            "c3e" => "c3e",
+            "c3p" => "c3p",
+            "cbim" => "cbim",
+            "res" => "res",
+            "dat" => "dat",
+            _ => "outro",
+        };
+        let folder = lower.split('/').any(|s| s.ends_with(".dat"));
+        parts.push(json!({"nome_sha256":hash(name.as_bytes()),"tipo":role,"pasta_dat":folder,"bytes":data.len(),"sha256":hash(data)}));
+    }
+    r["membros"] = json!(parts);
+    r["obra_estrutural_validada"] = json!(false);
     if let Some(dst) = dir {
         if a.code != 120003
             || suffix(".cbim") != 1

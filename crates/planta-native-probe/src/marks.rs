@@ -292,3 +292,61 @@ mod tests {
         assert!(patch(&b, "A", "B", false, false).is_err());
     }
 }
+
+/// Index native identifiers and incoming references. Resolution is limited
+/// to records recovered by rvt-rs. Keep class names and release separate.
+pub fn graph(path: &Path, dir: &Path) -> R<Value> {
+    let raw = input(path)?;
+    let source = hash(&raw);
+    let mut file = RevitFile::open_bytes(raw)?;
+    let version = file.basic_file_info()?.version;
+    let layout = file.layout_release()?;
+    let decoded = saved_elements_lossy(&mut file);
+    let elements = decoded.value;
+    if elements.is_empty() {
+        return Err("Sem elementos recuperados".into());
+    }
+    let mut by_guid = BTreeMap::new();
+    let mut by_id = BTreeMap::new();
+    let mut incoming = BTreeMap::<i64, Vec<(&str, i64)>>::new();
+    let mut classes = BTreeMap::new();
+    let mut counts = BTreeMap::new();
+    let mut unresolved = 0;
+    for (i, e) in elements.iter().enumerate() {
+        if e.unique_id.is_empty()
+            || by_guid.insert(&e.unique_id, e.id.get()).is_some()
+            || by_id.insert(e.id.get(), i).is_some()
+        {
+            return Err("Identidade RVT ausente ou repetida".into());
+        }
+        *classes.entry(&e.class_name).or_insert(0usize) += 1;
+    }
+    for e in &elements {
+        for (name, target) in [
+            ("level", e.level_id),
+            ("view", e.owner_view_id),
+            ("family", e.family_id),
+            ("owner", e.owner_id),
+            ("created", e.created_phase_id),
+            ("demolished", e.demolished_phase_id),
+            ("option", e.design_option_id),
+        ] {
+            if let Some(t) = target {
+                if !by_id.contains_key(&t.get()) {
+                    unresolved += 1
+                }
+                *counts.entry(name).or_insert(0usize) += 1;
+                incoming
+                    .entry(t.get())
+                    .or_default()
+                    .push((name, e.id.get()))
+            }
+        }
+    }
+    let report = json!({"schema":"planta.rvt-graph/1","versao":version,"layout":layout,"fonte":source,"identidades":elements.len(),"classes":classes.len(),"referencias":counts,"nao_resolvidas":unresolved,"avisos":decoded.diagnostics.warnings.len(),"sha256_identidades":hash(&serde_json::to_vec(&by_guid)?),"sha256_relacoes":hash(&serde_json::to_vec(&incoming)?)});
+    let b = serde_json::to_vec(
+        &json!({"classes":classes,"registos":elements,"entradas":incoming,"indice":by_id,"unique_id":by_guid}),
+    )?;
+    super::publish(dir, "graph.json", &b, &report)?;
+    Ok(report)
+}

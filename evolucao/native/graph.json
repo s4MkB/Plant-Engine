@@ -1,0 +1,638 @@
+{
+  "gusa": {
+    "cache_nativa": false,
+    "classes": {
+      "beam": 39,
+      "column": 2,
+      "door": 40,
+      "elevation": 3,
+      "layout": 48,
+      "morph": 3,
+      "object": 585,
+      "rectangular_section": 40,
+      "slab": 36,
+      "stair": 3,
+      "storey": 3,
+      "wall": 130,
+      "window": 30,
+      "zone": 25
+    },
+    "fonte": "d980b4bf12581c7f0e7314e79d1837545a68a55d233e3e1e07564625aa2abaa8",
+    "indice": {
+      "arestas_resolvidas": 1536,
+      "destinos_com_entrada": 589,
+      "fora_do_indice": 5531,
+      "paredes_com_piso": 130,
+      "sem_suporte": 0,
+      "sha256_indice_inverso": "d5c9acd90b4f8c1d075b1c4a56623b8262cc078cee516029f82b408dc8a94646",
+      "vaos_com_suporte": 70
+    },
+    "paredes_regeneradas": 127,
+    "registos": 987,
+    "registos_reserializados": 987,
+    "schema": "planta.graph/1",
+    "vaos_recortados": 69,
+    "omitidas": [
+      {
+        "guid": "ccc96b5c484ff946a7cf626aa96caf66",
+        "motivo": "secção variável ou topo ligado"
+      },
+      {
+        "guid": "158c82a97805d34f831d6e3ee62218f6",
+        "motivo": "secção variável ou topo ligado"
+      },
+      {
+        "guid": "bd5e024fc6e30e4599293a589c9b0f23",
+        "motivo": "secção variável ou topo ligado"
+      }
+    ]
+  },
+  "gac28": {
+    "cache_nativa": false,
+    "classes": {
+      "beam": 33,
+      "column": 2,
+      "door": 40,
+      "elevation": 3,
+      "layout": 8,
+      "morph": 3,
+      "object": 624,
+      "rectangular_section": 35,
+      "slab": 39,
+      "stair": 1,
+      "storey": 3,
+      "wall": 120,
+      "window": 30,
+      "zone": 25
+    },
+    "fonte": "6bbebbf22ef729aca0d085e3478445edcbf1915d4429258f766ec758dfd85ee0",
+    "indice": {
+      "arestas_resolvidas": 1246,
+      "destinos_com_entrada": 553,
+      "fora_do_indice": 5210,
+      "paredes_com_piso": 120,
+      "sem_suporte": 0,
+      "sha256_indice_inverso": "532f8bd61c98f925daf29db3904a690adf7655fe7d61816f4dbd8269be13df5c",
+      "vaos_com_suporte": 70
+    },
+    "paredes_regeneradas": 119,
+    "registos": 966,
+    "registos_reserializados": 966,
+    "schema": "planta.graph/1",
+    "vaos_recortados": 70,
+    "omitidas": [
+      {
+        "guid": "0647adb0e9cbe44cad8a6e8bc4c551c8",
+        "motivo": "secção variável ou topo ligado"
+      }
+    ]
+  },
+  "door": {
+    "abertura_archicad": "nao_testada",
+    "antes_m": 1.0,
+    "cache_nativa": false,
+    "classe": "door",
+    "depois_m": 0.9375,
+    "guid": "7625b0dfe2e22247afabb72ffb87a74e",
+    "indice": {
+      "arestas_resolvidas": 1246,
+      "destinos_com_entrada": 553,
+      "fora_do_indice": 5210,
+      "paredes_com_piso": 120,
+      "sem_suporte": 0,
+      "sha256_indice_inverso": "532f8bd61c98f925daf29db3904a690adf7655fe7d61816f4dbd8269be13df5c",
+      "vaos_com_suporte": 70
+    },
+    "origem": "6bbebbf22ef729aca0d085e3478445edcbf1915d4429258f766ec758dfd85ee0",
+    "parede": "e506414a6d3acb4da41c7fda9618da83",
+    "saida": "48a9ec3b7fe9f5a41d526f27721bcbcf150fac1d5d39fd32f9f33d767d093e60",
+    "schema": "planta.opening/1",
+    "volume_local_antes": 1.2124867082993946,
+    "volume_local_depois": 1.2529867082993946
+  },
+  "window": {
+    "abertura_archicad": "nao_testada",
+    "antes_m": 1.4999999999999982,
+    "cache_nativa": false,
+    "classe": "window",
+    "depois_m": 1.4374999999999982,
+    "guid": "5110cbd8256dfa40a658755443091e17",
+    "indice": {
+      "arestas_resolvidas": 1246,
+      "destinos_com_entrada": 553,
+      "fora_do_indice": 5210,
+      "paredes_com_piso": 120,
+      "sem_suporte": 0,
+      "sha256_indice_inverso": "532f8bd61c98f925daf29db3904a690adf7655fe7d61816f4dbd8269be13df5c",
+      "vaos_com_suporte": 70
+    },
+    "origem": "6bbebbf22ef729aca0d085e3478445edcbf1915d4429258f766ec758dfd85ee0",
+    "parede": "14ac774ef81d7844b74989c7ef52a37b",
+    "saida": "2349aa060c1eacbd320b59315b6e1574afdb66195409dcd47d17776e5ff81dc6",
+    "schema": "planta.opening/1",
+    "volume_local_antes": 3.6323137352010955,
+    "volume_local_depois": 3.6607512352010954
+  },
+  "revD": {
+    "abertura_archicad": "nao_testada",
+    "antes_m": 0.9375,
+    "cache_nativa": false,
+    "classe": "door",
+    "depois_m": 1.0,
+    "guid": "7625b0dfe2e22247afabb72ffb87a74e",
+    "indice": {
+      "arestas_resolvidas": 1246,
+      "destinos_com_entrada": 553,
+      "fora_do_indice": 5210,
+      "paredes_com_piso": 120,
+      "sem_suporte": 0,
+      "sha256_indice_inverso": "532f8bd61c98f925daf29db3904a690adf7655fe7d61816f4dbd8269be13df5c",
+      "vaos_com_suporte": 70
+    },
+    "origem": "48a9ec3b7fe9f5a41d526f27721bcbcf150fac1d5d39fd32f9f33d767d093e60",
+    "parede": "e506414a6d3acb4da41c7fda9618da83",
+    "saida": "6bbebbf22ef729aca0d085e3478445edcbf1915d4429258f766ec758dfd85ee0",
+    "schema": "planta.opening/1",
+    "volume_local_antes": 1.2529867082993946,
+    "volume_local_depois": 1.2124867082993946
+  },
+  "revW": {
+    "abertura_archicad": "nao_testada",
+    "antes_m": 1.4374999999999982,
+    "cache_nativa": false,
+    "classe": "window",
+    "depois_m": 1.4999999999999982,
+    "guid": "5110cbd8256dfa40a658755443091e17",
+    "indice": {
+      "arestas_resolvidas": 1246,
+      "destinos_com_entrada": 553,
+      "fora_do_indice": 5210,
+      "paredes_com_piso": 120,
+      "sem_suporte": 0,
+      "sha256_indice_inverso": "532f8bd61c98f925daf29db3904a690adf7655fe7d61816f4dbd8269be13df5c",
+      "vaos_com_suporte": 70
+    },
+    "origem": "2349aa060c1eacbd320b59315b6e1574afdb66195409dcd47d17776e5ff81dc6",
+    "parede": "14ac774ef81d7844b74989c7ef52a37b",
+    "saida": "6bbebbf22ef729aca0d085e3478445edcbf1915d4429258f766ec758dfd85ee0",
+    "schema": "planta.opening/1",
+    "volume_local_antes": 3.6607512352010954,
+    "volume_local_depois": 3.6323137352010955
+  },
+  "axisV2": {
+    "abertura_archicad": "nao_testada",
+    "antes_m": [
+      3.307017416704751,
+      3.4851039602884435,
+      2.8035678676803593,
+      3.4851039602884435
+    ],
+    "comprimento_antes_m": 0.5034495490243915,
+    "comprimento_depois_m": 0.5659495490243915,
+    "depois_m": [
+      3.307017416704751,
+      3.4851039602884435,
+      2.7410678676803593,
+      3.4851039602884435
+    ],
+    "estado": "eixo_xy_experimental_sem_regenerar_dependencias",
+    "guid": "26249bc93d860542ae0f51cfad5575b6",
+    "id": "SW - 068",
+    "registos_conferidos": 966,
+    "schema": "planta.pln-axis/1",
+    "sha256": "6bbebbf22ef729aca0d085e3478445edcbf1915d4429258f766ec758dfd85ee0",
+    "sha256_saida": "5d9876204b86fef5ef9e203ac9a18a2ab2369cf53239d4d8366219fca290b16b"
+  },
+  "graphs": {
+    "Janela2020-marca.experimental.rvt": {
+      "avisos": 0,
+      "classes": 193,
+      "fonte": "6931192fbd972f367630d1a8044c9cc3814c47df83a0cdd4402ec6a493bab3de",
+      "identidades": 2359,
+      "layout": 2020,
+      "nao_resolvidas": 0,
+      "referencias": {
+        "created": 5,
+        "family": 84,
+        "level": 5,
+        "owner": 293,
+        "view": 12
+      },
+      "schema": "planta.rvt-graph/1",
+      "sha256_identidades": "86850f52f9a8e568cbea657fe3704757af8a3e90d569bb087b7e12b3f3ce1665",
+      "sha256_relacoes": "977ea85c6417eeae3d675580d0e98351f6bf76f3c492d1245e34b993bfa180b8",
+      "versao": 2020
+    },
+    "RVT2019-marca.experimental.rvt": {
+      "avisos": 0,
+      "classes": 194,
+      "fonte": "ddcb01cc826b01e79ca4dee3545b36b2b0e7ffb4ac5b6364c1a014244a5e08a0",
+      "identidades": 2148,
+      "layout": 2019,
+      "nao_resolvidas": 0,
+      "referencias": {
+        "created": 9,
+        "level": 8,
+        "owner": 212,
+        "view": 15
+      },
+      "schema": "planta.rvt-graph/1",
+      "sha256_identidades": "8c643d1e298cadddb1bdad5a301ddfc10e958d8b03a5cbfaa1e94ee31bade0a8",
+      "sha256_relacoes": "d1979fbd93514255424b80c72a18bf4ac9ca3307dd27eca9878cec476187240f",
+      "versao": 2019
+    },
+    "original-door-window-2020-re612-door-window.rvt": {
+      "avisos": 0,
+      "classes": 193,
+      "fonte": "81d04048a8cb4a903d33fa8cf15cafbafd84fe03b7b525004c375efbe94eb90d",
+      "identidades": 2359,
+      "layout": 2020,
+      "nao_resolvidas": 0,
+      "referencias": {
+        "created": 5,
+        "family": 84,
+        "level": 5,
+        "owner": 293,
+        "view": 12
+      },
+      "schema": "planta.rvt-graph/1",
+      "sha256_identidades": "86850f52f9a8e568cbea657fe3704757af8a3e90d569bb087b7e12b3f3ce1665",
+      "sha256_relacoes": "977ea85c6417eeae3d675580d0e98351f6bf76f3c492d1245e34b993bfa180b8",
+      "versao": 2020
+    },
+    "original-grounds-2024-2026-two-grounds-2024.rvt": {
+      "avisos": 0,
+      "classes": 197,
+      "fonte": "b8649916734ffbaf5eec0a0c374836c9021b65804194bc0efa3886ce796be794",
+      "identidades": 2392,
+      "layout": 2024,
+      "nao_resolvidas": 0,
+      "referencias": {
+        "created": 5,
+        "level": 1,
+        "owner": 222,
+        "view": 12
+      },
+      "schema": "planta.rvt-graph/1",
+      "sha256_identidades": "02c14f2faff3ae05225dd26aab553f4b8201c75088bef99585bb92d216092533",
+      "sha256_relacoes": "5c16e086c985fb83184b0c494f93a2ad1bb17ef0a03f23c3880d39e2baa4f90c",
+      "versao": 2024
+    },
+    "original-grounds-2024-2026-two-grounds-2026.rvt": {
+      "avisos": 0,
+      "classes": 203,
+      "fonte": "c3805c523b5bec657ac651e2c37e4bbf631df031bd600480316e183643188b0c",
+      "identidades": 2443,
+      "layout": 2026,
+      "nao_resolvidas": 0,
+      "referencias": {
+        "created": 5,
+        "level": 1,
+        "owner": 222,
+        "view": 12
+      },
+      "schema": "planta.rvt-graph/1",
+      "sha256_identidades": "357f75f45c4e4dab40ce282003311a373174b1c31b05c5eb2ff95b7ca1da42e2",
+      "sha256_relacoes": "13774e962bcf489395a1db2d849f440b8574b0fd03d12860677936f8997dfba3",
+      "versao": 2026
+    },
+    "original-walls-2019-walls-2019-function.rvt": {
+      "avisos": 0,
+      "classes": 194,
+      "fonte": "5b63607016c4d8a748bbfbd0ae4d5b9a0af42419828b66d73ccd6981654bdfa5",
+      "identidades": 2148,
+      "layout": 2019,
+      "nao_resolvidas": 0,
+      "referencias": {
+        "created": 9,
+        "level": 8,
+        "owner": 212,
+        "view": 15
+      },
+      "schema": "planta.rvt-graph/1",
+      "sha256_identidades": "8c643d1e298cadddb1bdad5a301ddfc10e958d8b03a5cbfaa1e94ee31bade0a8",
+      "sha256_relacoes": "d1979fbd93514255424b80c72a18bf4ac9ca3307dd27eca9878cec476187240f",
+      "versao": 2019
+    },
+    "r6b-marca.experimental.rvt": {
+      "avisos": 0,
+      "classes": 279,
+      "fonte": "56f71f3e22852ae333146104e8ca8d3ed16ee4b1c49b95f82187df4ae0d65fb3",
+      "identidades": 8288,
+      "layout": 2024,
+      "nao_resolvidas": 0,
+      "referencias": {
+        "created": 522,
+        "family": 2180,
+        "level": 505,
+        "owner": 3884,
+        "view": 350
+      },
+      "schema": "planta.rvt-graph/1",
+      "sha256_identidades": "9bd6dd63861c47d46e67c6759f630062d442fde10f5ee028b972ad301a591a78",
+      "sha256_relacoes": "6e719eee7fe22f845ae4d709d5ac863187696b65a6070a3dc4eee97bd892f23d",
+      "versao": 2024
+    },
+    "samples-arq.rvt": {
+      "avisos": 0,
+      "classes": 279,
+      "fonte": "bb62c161b7991f0c5ec76605d3d9d0407e04001a2e4e6acac1c7fc32fd45ee55",
+      "identidades": 8288,
+      "layout": 2024,
+      "nao_resolvidas": 0,
+      "referencias": {
+        "created": 522,
+        "family": 2180,
+        "level": 505,
+        "owner": 3884,
+        "view": 350
+      },
+      "schema": "planta.rvt-graph/1",
+      "sha256_identidades": "9bd6dd63861c47d46e67c6759f630062d442fde10f5ee028b972ad301a591a78",
+      "sha256_relacoes": "6e719eee7fe22f845ae4d709d5ac863187696b65a6070a3dc4eee97bd892f23d",
+      "versao": 2024
+    }
+  },
+  "cypv2": {
+    "Demo-IFC-Builder-Hotel.cyp": {
+      "abertura_cype": "nao_testada",
+      "bytes_internos": 871486,
+      "c3e": 0,
+      "cbim": 1,
+      "codigo_opaco": 120003,
+      "cria_obra": false,
+      "entradas": 2,
+      "estado": "envelope_reescrito_sem_alterar_membros",
+      "igualdade_descomprimida": true,
+      "membros": [
+        {
+          "bytes": 799933,
+          "nome_sha256": "25e3e611ce3970bb78705ffceb360e7cc492e9bbbaa3912d96f7bf1f920e3083",
+          "pasta_dat": false,
+          "sha256": "97ba1c40aa49a119adc4ff8e03ea3266081d28d95f9e08a2fb5a7ef2ee2d6c92",
+          "tipo": "cbim"
+        },
+        {
+          "bytes": 71187,
+          "nome_sha256": "64fd68c888a85327579665eea0e0116976c95d91334e5795847161d295272ccf",
+          "pasta_dat": false,
+          "sha256": "e90936958d93389e6f2a0de1f0df35c52ea061753da7896538575a1add59c43e",
+          "tipo": "outro"
+        }
+      ],
+      "obra_estrutural_validada": false,
+      "perfil": [
+        3,
+        1
+      ],
+      "schema": "planta.cyp/1",
+      "sha256": "d1bd5cab120ac46590d7296cf5b6205f844a51498c2078face262f201740b8ac",
+      "sha256_interno": "5ee0781af36a8ba3c43db81b43c98cb439ab392a349849b9d2a5726c7a8925b0",
+      "sha256_saida": "41383fe341ab9c6ef7d610d6c81218b37e5429072c679ea106e4fcac87de46c6"
+    },
+    "Demo-IFC-Builder-Industrial-building.cyp": {
+      "abertura_cype": "nao_testada",
+      "bytes_internos": 87551,
+      "c3e": 0,
+      "cbim": 1,
+      "codigo_opaco": 120003,
+      "cria_obra": false,
+      "entradas": 2,
+      "estado": "envelope_reescrito_sem_alterar_membros",
+      "igualdade_descomprimida": true,
+      "membros": [
+        {
+          "bytes": 15970,
+          "nome_sha256": "f723fa3df3a84b2d699e9d4b797affee6d676836235f3d34a054bfaf4098c06c",
+          "pasta_dat": false,
+          "sha256": "50b26f57d53c2aa94059d7fe2374925df5d38e2a971169032fec20089541860a",
+          "tipo": "cbim"
+        },
+        {
+          "bytes": 71187,
+          "nome_sha256": "64fd68c888a85327579665eea0e0116976c95d91334e5795847161d295272ccf",
+          "pasta_dat": false,
+          "sha256": "e90936958d93389e6f2a0de1f0df35c52ea061753da7896538575a1add59c43e",
+          "tipo": "outro"
+        }
+      ],
+      "obra_estrutural_validada": false,
+      "perfil": [
+        3,
+        1
+      ],
+      "schema": "planta.cyp/1",
+      "sha256": "2b374b9107c9627e747fe6b219f63f62fe891a41a1d3d2a82a014abfd7f57e8f",
+      "sha256_interno": "0aa6ce08645f9125b785d4a929e56efa6016863bd99ef764112c1814bdebf348",
+      "sha256_saida": "8803688d04a8bf2f4a5156b2c9b6f131f16efe5f6296cfc1c9855e2875eb26fe"
+    },
+    "Demo-IFC-Builder-Multi-family-block.cyp": {
+      "abertura_cype": "nao_testada",
+      "bytes_internos": 202438,
+      "c3e": 0,
+      "cbim": 1,
+      "codigo_opaco": 120003,
+      "cria_obra": false,
+      "entradas": 3,
+      "estado": "envelope_reescrito_sem_alterar_membros",
+      "igualdade_descomprimida": true,
+      "membros": [
+        {
+          "bytes": 130675,
+          "nome_sha256": "37a22910261cddc976874807bb333e6bd33669a1767341c128d5f6e75f5e46a0",
+          "pasta_dat": false,
+          "sha256": "8f1e13b69c35a447d714899c935ef94b9476456146c4b1e5a3595b3793b51fc0",
+          "tipo": "cbim"
+        },
+        {
+          "bytes": 48,
+          "nome_sha256": "c55d2bed17961dde6b59057cce16708c82e24d7c18b622da3a95519f7c0a0c83",
+          "pasta_dat": false,
+          "sha256": "ae9b457717522eeb91271f79d503d64b26253cbfca4027b61818706c388c9d20",
+          "tipo": "outro"
+        },
+        {
+          "bytes": 71187,
+          "nome_sha256": "64fd68c888a85327579665eea0e0116976c95d91334e5795847161d295272ccf",
+          "pasta_dat": false,
+          "sha256": "e90936958d93389e6f2a0de1f0df35c52ea061753da7896538575a1add59c43e",
+          "tipo": "outro"
+        }
+      ],
+      "obra_estrutural_validada": false,
+      "perfil": [
+        3,
+        1
+      ],
+      "schema": "planta.cyp/1",
+      "sha256": "c4cf8ee25d12b5aa1da36d9385a79d61c74b7ef7282a3933ac97c025bd4d7658",
+      "sha256_interno": "60ca884df21e22773633f4061aa577eea13a148d72abd3694ca51598bb1d362b",
+      "sha256_saida": "edb7a1be49a0fe09c3737328578808c9ce35c6aa41a346c1f85a077b1828db79"
+    },
+    "Demo-IFC-Builder-One-storey-office-building.cyp": {
+      "abertura_cype": "nao_testada",
+      "bytes_internos": 121988,
+      "c3e": 0,
+      "cbim": 1,
+      "codigo_opaco": 120003,
+      "cria_obra": false,
+      "entradas": 3,
+      "estado": "envelope_reescrito_sem_alterar_membros",
+      "igualdade_descomprimida": true,
+      "membros": [
+        {
+          "bytes": 50209,
+          "nome_sha256": "43212ebe5dee1c7111b919115d0c1ab18e3594d56a0850ab35e5e6cc3cebb494",
+          "pasta_dat": false,
+          "sha256": "a80f3460a8f42c654a6f223e6dbcb9a2f2d4dbac0cb8b0a49a37f171e07719b3",
+          "tipo": "cbim"
+        },
+        {
+          "bytes": 48,
+          "nome_sha256": "c55d2bed17961dde6b59057cce16708c82e24d7c18b622da3a95519f7c0a0c83",
+          "pasta_dat": false,
+          "sha256": "ae9b457717522eeb91271f79d503d64b26253cbfca4027b61818706c388c9d20",
+          "tipo": "outro"
+        },
+        {
+          "bytes": 71187,
+          "nome_sha256": "64fd68c888a85327579665eea0e0116976c95d91334e5795847161d295272ccf",
+          "pasta_dat": false,
+          "sha256": "e90936958d93389e6f2a0de1f0df35c52ea061753da7896538575a1add59c43e",
+          "tipo": "outro"
+        }
+      ],
+      "obra_estrutural_validada": false,
+      "perfil": [
+        3,
+        1
+      ],
+      "schema": "planta.cyp/1",
+      "sha256": "7a15a695860c44842ff12077dee42bb2cd0b1bcc1b7c901fd9a79de6c66b2b54",
+      "sha256_interno": "0698f60fa840ba0113d2a085c8d74f7542cbc7b14b100d7c831851079b617bf3",
+      "sha256_saida": "ef921300011b03c8292c410c76bd5bdf389ab21be2270bef19f05f79e715c43c"
+    },
+    "Demo-IFC-Builder-Restaurant.cyp": {
+      "abertura_cype": "nao_testada",
+      "bytes_internos": 77340,
+      "c3e": 0,
+      "cbim": 1,
+      "codigo_opaco": 120003,
+      "cria_obra": false,
+      "entradas": 2,
+      "estado": "envelope_reescrito_sem_alterar_membros",
+      "igualdade_descomprimida": true,
+      "membros": [
+        {
+          "bytes": 5777,
+          "nome_sha256": "092b330fb47af80df769704a3d06faf61fdfd994d83eab8f67a0bdefce6406cf",
+          "pasta_dat": false,
+          "sha256": "78cd40027ef3d22b042f9e247da42e6cac732de2d51ba8ae3515e29d1ae2f629",
+          "tipo": "cbim"
+        },
+        {
+          "bytes": 71187,
+          "nome_sha256": "64fd68c888a85327579665eea0e0116976c95d91334e5795847161d295272ccf",
+          "pasta_dat": false,
+          "sha256": "e90936958d93389e6f2a0de1f0df35c52ea061753da7896538575a1add59c43e",
+          "tipo": "outro"
+        }
+      ],
+      "obra_estrutural_validada": false,
+      "perfil": [
+        3,
+        1
+      ],
+      "schema": "planta.cyp/1",
+      "sha256": "c4c6888993f540456e9701023d220d25a62b602fe5ae9e876cfbef7df27a2904",
+      "sha256_interno": "619e9acc30d7e059b09b5a0d33b4a786fc5f2c584e29401893bbb8584b456ed4",
+      "sha256_saida": "f49fd9f04dc1c52cf79e2e606ca5c963dc325bbac17a3bc66a732de6136bd362"
+    },
+    "Demo-IFC-Builder-Single-family-house.cyp": {
+      "abertura_cype": "nao_testada",
+      "bytes_internos": 81926,
+      "c3e": 0,
+      "cbim": 1,
+      "codigo_opaco": 120003,
+      "cria_obra": false,
+      "entradas": 3,
+      "estado": "envelope_reescrito_sem_alterar_membros",
+      "igualdade_descomprimida": true,
+      "membros": [
+        {
+          "bytes": 10161,
+          "nome_sha256": "c15818e94a093aed5756cf6ec86f8c344a237833b1d5cfd2014565299404b73c",
+          "pasta_dat": false,
+          "sha256": "528830f1c3230ff571b9c75ae1e3ac4b0c8b38e43d79c553c0cc03c0f2d154a5",
+          "tipo": "cbim"
+        },
+        {
+          "bytes": 48,
+          "nome_sha256": "c55d2bed17961dde6b59057cce16708c82e24d7c18b622da3a95519f7c0a0c83",
+          "pasta_dat": false,
+          "sha256": "ae9b457717522eeb91271f79d503d64b26253cbfca4027b61818706c388c9d20",
+          "tipo": "outro"
+        },
+        {
+          "bytes": 71187,
+          "nome_sha256": "64fd68c888a85327579665eea0e0116976c95d91334e5795847161d295272ccf",
+          "pasta_dat": false,
+          "sha256": "e90936958d93389e6f2a0de1f0df35c52ea061753da7896538575a1add59c43e",
+          "tipo": "outro"
+        }
+      ],
+      "obra_estrutural_validada": false,
+      "perfil": [
+        3,
+        1
+      ],
+      "schema": "planta.cyp/1",
+      "sha256": "82a8d48ea2c32b7d8208b61892aa50d5af376345d0266cf46eec861aa0d21a77",
+      "sha256_interno": "a612c5b87d626994bb43358940cf51010f0f67521c246fc5ac7e2317e6b1f5f1",
+      "sha256_saida": "818086b376de06c2b687476b6aa1cb43e8dd0e7b917015bb457936b549a421d0"
+    },
+    "Demo-IFC-Builder-Two-storey-office-building.cyp": {
+      "abertura_cype": "nao_testada",
+      "bytes_internos": 82706,
+      "c3e": 0,
+      "cbim": 1,
+      "codigo_opaco": 120003,
+      "cria_obra": false,
+      "entradas": 3,
+      "estado": "envelope_reescrito_sem_alterar_membros",
+      "igualdade_descomprimida": true,
+      "membros": [
+        {
+          "bytes": 10927,
+          "nome_sha256": "df93dfdee5052a5fd85d7beb005e8aa7b0b2e919db5bfc6dbae10d78b7ef42c0",
+          "pasta_dat": false,
+          "sha256": "5384e04e22de48a711c23dafee3c1a486cac4255f867d42760c0a83e19fcd0aa",
+          "tipo": "cbim"
+        },
+        {
+          "bytes": 48,
+          "nome_sha256": "c55d2bed17961dde6b59057cce16708c82e24d7c18b622da3a95519f7c0a0c83",
+          "pasta_dat": false,
+          "sha256": "ae9b457717522eeb91271f79d503d64b26253cbfca4027b61818706c388c9d20",
+          "tipo": "outro"
+        },
+        {
+          "bytes": 71187,
+          "nome_sha256": "64fd68c888a85327579665eea0e0116976c95d91334e5795847161d295272ccf",
+          "pasta_dat": false,
+          "sha256": "e90936958d93389e6f2a0de1f0df35c52ea061753da7896538575a1add59c43e",
+          "tipo": "outro"
+        }
+      ],
+      "obra_estrutural_validada": false,
+      "perfil": [
+        3,
+        1
+      ],
+      "schema": "planta.cyp/1",
+      "sha256": "8919ce64fec18a51955bf10bbb83d4da199ca1c9580d58a3cfce7fb07af57260",
+      "sha256_interno": "17b64f829b74706af467a6192e7e6a65f847d3e02a1264e01c6227296a6eac65",
+      "sha256_saida": "9fa54c3085e81060edbc79a478e1e59edba50f3ff2226625919b0d5e06538bfd"
+    }
+  }
+}

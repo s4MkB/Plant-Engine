@@ -2,6 +2,7 @@
 //! revision 038e17e (container, packing, fields), independently encoded here.
 //! GUIDs below are in file order, not display order.
 use super::{hash, input, records, R};
+pub(crate) mod graph;
 use quicklz::{compress, decompress, CompressionLevel::Lvl1};
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -71,6 +72,8 @@ struct Index {
 }
 #[derive(Serialize, Debug, PartialEq)]
 struct Entry {
+    measures: Option<[f64; 4]>,
+    serialised: bool,
     guid: String,
     class: &'static str,
     encoding: u8,
@@ -85,6 +88,7 @@ struct Edit<'a> {
     guid: &'a str,
     old: &'a str,
     new: &'a str,
+    width: Option<f64>,
     endpoint: Option<[f64; 2]>,
     changed: usize,
 }
@@ -246,24 +250,33 @@ fn record(block: &mut [u8], idx: &mut Index, edit: &mut Option<Edit>) -> R<()> {
     let key = format!("{:032x}", guid(block, 11)?);
     let field = fields(kind, &data[39..end]);
     if let Some(e) = edit.as_mut().filter(|e| e.guid == key) {
-        let (old, p, _) = field.as_ref().ok_or("Sem campo ID editável")?;
-        if old != e.old || e.changed != 0 {
-            return Err("Valor anterior errado ou GUID repetido".into());
-        }
-        if let Some([x, y]) = e.endpoint {
-            if kind != "wall" || field.as_ref().unwrap().2.is_none() {
-                return Err("Sem eixo de parede".into());
+        if let Some(width) = e.width {
+            if !matches!(kind, "window" | "door") || e.changed != 0 {
+                return Err("Vão inválido".into());
             }
-            let pos = 39 + p + 2 * old.encode_utf16().count() + 16;
-            data[pos..pos + 8].copy_from_slice(&x.to_le_bytes());
-            data[pos + 8..pos + 16].copy_from_slice(&y.to_le_bytes());
+            let (at, _) = graph::aperture(&data[39..end]).ok_or("Vão ilegível")?;
+            data[39 + at..47 + at].copy_from_slice(&width.to_le_bytes());
         } else {
-            let new: Vec<u8> = e.new.encode_utf16().flat_map(u16::to_le_bytes).collect();
-            if new.len() != old.encode_utf16().count() * 2 {
-                return Err("Manter largura UTF-16".into());
+            let (old, p, _) = field.as_ref().ok_or("Sem campo ID editável")?;
+            if old != e.old || e.changed != 0 {
+                return Err("Valor anterior errado ou GUID repetido".into());
             }
-            data[39 + p..39 + p + new.len()].copy_from_slice(&new);
+            if let Some([x, y]) = e.endpoint {
+                if kind != "wall" || field.as_ref().unwrap().2.is_none() {
+                    return Err("Sem eixo de parede".into());
+                }
+                let pos = 39 + p + 2 * old.encode_utf16().count() + 16;
+                data[pos..pos + 8].copy_from_slice(&x.to_le_bytes());
+                data[pos + 8..pos + 16].copy_from_slice(&y.to_le_bytes());
+            } else {
+                let new: Vec<u8> = e.new.encode_utf16().flat_map(u16::to_le_bytes).collect();
+                if new.len() != old.encode_utf16().count() * 2 {
+                    return Err("Manter largura UTF-16".into());
+                }
+                data[39 + p..39 + p + new.len()].copy_from_slice(&new);
+            }
         }
+        data = graph::rebuild(&data)?;
         let packed = match block[10] {
             0x84 => data.clone(),
             0x85 => records::mask(&data),
@@ -280,6 +293,8 @@ fn record(block: &mut [u8], idx: &mut Index, edit: &mut Option<Edit>) -> R<()> {
     let (links, links_complete) = links(rel);
     *idx.classes.entry(kind).or_default() += 1;
     idx.records.push(Entry {
+        measures: graph::section(kind, &data[39..end]),
+        serialised: graph::rebuild(&data).is_ok(),
         guid: key,
         class: kind,
         encoding: block[10],
@@ -403,6 +418,7 @@ pub fn run(path: &Path, edit: Option<(&str, &str, &str, &Path)>) -> R<Value> {
             guid: key,
             old,
             new,
+            width: None,
             endpoint: None,
             changed: 0,
         }),
@@ -620,6 +636,7 @@ pub fn endpoint(path: &Path, key: &str, id: &str, xy: [f64; 2], dir: &Path) -> R
             guid: key,
             old: id,
             new: id,
+            width: None,
             endpoint: Some(xy),
             changed: 0,
         }),

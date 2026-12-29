@@ -63,10 +63,13 @@ fn main()->R<()>{
         ("cyp-inspect",2)=>Some(cyp::run(p(1),None)?),
         ("cyp-repack",3)=>Some(cyp::run(p(1),Some(p(2)))?),
         ("pln-index",2)=>Some(rof::run(p(1),None)?),
+        ("pln-graph",3)=>Some(rof::graph::run(p(1),p(2))?),
+        ("pln-width",6)=>Some(rof::graph::width(p(1),s(2)?,s(3)?.parse()?,s(4)?.parse()?,p(5))?),
         ("pln-compare-ifc",3)=>Some(rof::compare(p(1),p(2))?),
         ("pln-id",6)=>Some(rof::run(p(1),Some((s(2)?,s(3)?,s(4)?,p(5))))?),
         ("pln-wall-end",7)=>Some(rof::endpoint(p(1),s(2)?,s(3)?,[s(4)?.parse()?,s(5)?.parse()?],p(6))?),
         ("rvt-marks",2)=>Some(marks::run(p(1),None)?),
+        ("rvt-graph",3)=>Some(marks::graph(p(1),p(2))?),
         ("rvt-mark",6)=>Some(marks::run(p(1),Some((s(2)?.parse()?,s(3)?,s(4)?,p(5))))?),
         _=>None,
     };
