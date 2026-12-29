@@ -111,6 +111,108 @@ fn construir(p:&Pedido, envelope:Option<&site::Envelope>, es:&[Espaco], mask:usi
     if !validar_tudo(&proj).is_empty() { return None; }
     Some((nota,v))
 }
+
+// Núcleo compacto: cinco compartimentos nas fachadas e dois sanitários ao fundo.
+// Não pretende cobrir todas as topologias. As portas seguem relações funcionais.
+fn nucleo(p:&Pedido, envelope:Option<&site::Envelope>, w:f64,h:f64,a:f64,b:f64,c:f64,
+          s:f64, hall:f64, familia:&str)->Option<(f64,Value)> {
+    let t=&p.terreno;
+    let topo=h-s-hall;
+    let corte=s+hall/2.;
+    if topo<=0. || hall-0.15<p.programa.largura_corredor_livre_min {return None;}
+    let lateral=familia=="social_lateral";
+    let suite=familia=="suite_separada";
+    let servico=familia=="servico_independente";
+    let (frente,ft,fnome)=if lateral {("cozinha","cozinha","Cozinha")}else{("sala","sala","Sala")};
+    let (le,lt,ln)=if lateral {("sala","sala","Sala")}else{("q2","quarto","Quarto 2")};
+    let (ld,ldt,ldn)=if lateral {("q2","quarto","Quarto 2")}else{("cozinha","cozinha","Cozinha")};
+    let divs=vec![
+        d(frente,fnome,ft,a,0.,b,s),
+        d(le,ln,lt,0.,0.,a,corte),
+        d("q3","Quarto 3","quarto",0.,corte,a,h-corte),
+        d(ld,ldn,ldt,a+b,0.,c,corte),
+        d("q1","Quarto principal","quarto",a+b,corte,c,h-corte),
+        d("hall","Hall privado","corredor",a,s,b,hall),
+        d("wc1","WC comum","wc",a,s+hall,b/2.,topo),
+        d("wc2",if suite {"WC privativo"}else{"WC 2"},"wc",a+b/2.,s+hall,b/2.,topo)
+    ];
+    let ds:Vec<crate::Divisao>=serde_json::from_value(json!(divs)).ok()?;
+    for q in &ds {
+        let area=(q.l-0.15)*(q.p-0.15);
+        let min=match q.tipo.as_str() {"quarto"=>p.programa.area_quarto_min,"sala"=>p.programa.area_sala_min,"cozinha"=>p.programa.area_cozinha_min,"wc"=>p.programa.area_wc_min,_=>0.};
+        if area+1e-8<min{return None;}
+    }
+    if p.programa.area_bruta_max.is_some_and(|m| w*h>m+1e-8){return None;}
+    let mut portas=vec![porta(frente,"hall","fundo",(b-0.9)/2.,0.9),
+        porta(le,"hall","dir",s+(hall/2.-0.9)/2.,0.9),
+        porta("q3","hall","dir",(hall/2.-0.9)/2.,0.9),
+        porta(ld,"hall","esq",s+(hall/2.-0.9)/2.,0.9),
+        porta("q1","hall","esq",(hall/2.-0.9)/2.,0.9),
+        porta("wc1","hall","frente",(b/2.-0.8)/2.,0.8)];
+    if suite {portas.push(porta("wc2","q1","dir",(topo-0.8)/2.,0.8));}
+    else {portas.push(porta("wc2","hall","frente",(b/2.-0.8)/2.,0.8));}
+    if lateral {portas.push(porta("sala","fora","esq",0.3,0.9));portas.push(porta("cozinha","sala","esq",0.4,0.9));}
+    else {portas.push(porta("sala","fora","frente",0.3,0.9));}
+    if servico {portas.push(porta("cozinha","fora","dir",0.3,0.9));portas.push(porta("cozinha","sala","esq",0.4,0.9));}
+    let mut janelas=Vec::new();
+    for q in &ds {
+        if q.id=="hall"{continue;}
+        let area=(q.l-0.15)*(q.p-0.15);
+        let jw=if q.tipo=="wc"{0.6}else{(area/9.6).max(1./1.2)};
+        // A entrada da sala central partilha a fachada; janela deslocada.
+        let (lado,pos,comp)=if q.id==frente {
+            ("frente",if lateral{(q.l-jw)/2.}else{1.45},q.l)
+        }else if q.id==le || q.id==ld {
+            ("frente",(q.l-jw)/2.,q.l)
+        }else if q.id=="q1"||q.id=="q3" {
+            ("fundo",(q.l-jw)/2.,q.l)
+        }else {("fundo",(q.l-jw)/2.,q.l)};
+        if pos<0.15||pos+jw>comp-0.15{return None;}
+        janelas.push(janela(&q.id,lado,pos,jw));
+    }
+    let (x,y)=site::posicionar(t,envelope,&ds,w,h)?;
+    let v=json!({"nome":p.nome,"terreno":t,"casa":{"x":x,"y":y},"divisoes":divs,
+        "portas":portas,"janelas":janelas,"familia_concepcao":familia});
+    let proj:Projecto=serde_json::from_value(v.clone()).ok()?;
+    if !validar_tudo(&proj).is_empty(){return None;}
+    Some((w*h+0.8*b*hall,v))
+}
+
+fn nucleos(p:&Pedido,envelope:Option<&site::Envelope>)->Vec<(f64,Value)>{
+    if p.quartos!=3||p.wcs!=2{return Vec::new();}
+    let mut r=Vec::new();
+    for familia in ["hall_compacto","suite_separada","social_lateral","servico_independente"] {
+        let mut best:Option<(f64,Value)>=None;
+        for a in [3.4,3.8,4.2,4.6] {for c in [3.4,3.8,4.2,4.6] {for b in [3.6,4.2,4.6,5.0] {
+            for h in [6.8,7.2,7.6,8.0,8.8,9.6] {for s in [2.8,3.2,3.6] {
+                for hall in [2.2,2.6] {
+                    if let Some(v)=nucleo(p,envelope,a+b+c,h,a,b,c,s,hall,familia){
+                        if best.as_ref().map_or(true,|x|v.0<x.0){best=Some(v);}
+                    }
+                }
+            }}
+        }}}
+        if let Some(v)=best{r.push(v);}
+    }
+    r
+}
+fn referencias(v:&Value, biblioteca:&[crate::inspiracao::Planta], quartos:u32)->Vec<u32>{
+    let ds:Vec<crate::Divisao>=serde_json::from_value(v["divisoes"].clone()).unwrap_or_default();
+    let area:f64=ds.iter().map(|d|d.l*d.p).sum();
+    let largura=ds.iter().map(|d|d.x+d.l).fold(0.,f64::max);
+    let fundo=ds.iter().map(|d|d.y+d.p).fold(0.,f64::max);
+    let aspecto=largura/fundo.max(0.01);
+    let mut p:Vec<_>=biblioteca.iter().filter(|p|p.q==quartos&&p.wc==2&&p.area>0.&&p.p>0.&&p.l>0.).collect();
+    let score=|p:&crate::inspiracao::Planta| {
+        let l=crate::inspiracao::ler(p);
+        let a=p.l/p.p;
+        (p.area-area).abs()/area.max(1.)+0.35*(a.ln()-aspecto.ln()).abs().min((a.ln()+aspecto.ln()).abs())
+        +0.2*(1.-l.com_janela.0 as f64/l.com_janela.1.max(1) as f64)
+    };
+    p.sort_by(|a,b|score(a).total_cmp(&score(b)).then(a.id.cmp(&b.id)));
+    p.into_iter().take(3).map(|p|p.id).collect()
+}
+
 pub(crate) fn gerar(p:&Pedido)->Result<Vec<(f64,Value)>,String> {
     let t=&p.terreno;
     if !(1..=5).contains(&p.quartos)||!(1..=3).contains(&p.wcs)||!(1..=20).contains(&p.alternativas) { return Err("Suportados 1–5 quartos, 1–3 WC e 1–20 alternativas".into()); }
@@ -136,7 +238,11 @@ pub(crate) fn gerar(p:&Pedido)->Result<Vec<(f64,Value)>,String> {
             }
         }}}}
     }
-    if result.is_empty() { return Err("Nenhuma solução na família geométrica pesquisada; não demonstra inviabilidade geral".into()); }
+    let mut diversas=nucleos(p,envelope.as_ref());
+    diversas.sort_by(|a,b|a.0.total_cmp(&b.0));
+    if !result.is_empty() { result[0].1["familia_concepcao"]=json!("duas_alas"); }
+    if !diversas.is_empty() { let mut prior=Vec::new(); prior.push(diversas.remove(0)); if !result.is_empty(){prior.push(result.remove(0));} prior.extend(diversas); prior.extend(result); prior.truncate(p.alternativas); result=prior; }
+    if result.is_empty() { return Err("Nenhuma solução nas famílias geométricas pesquisadas; não demonstra inviabilidade geral".into()); }
     Ok(result)
 }
 /// Assinatura geométrica independente da ordem da lista.
@@ -157,10 +263,11 @@ pub(crate) fn executar(entrada:&str,saida:&str)->Result<(),Box<dyn std::error::E
     let r=gerar(&p)?;
     let path=std::path::Path::new(saida); std::fs::create_dir_all(path)?;
     let mut indice=Vec::new();
+    let biblioteca=crate::inspiracao::carregar();
     for (i,(nota,v)) in r.iter().enumerate() {
         let nome=format!("alternativa-{:02}.json",i+1);
         std::fs::write(path.join(&nome),serde_json::to_string_pretty(v)?)?;
-        indice.push(json!({"ficheiro":nome,"custo_heuristico":nota,"metricas":metricas(v)}));
+        indice.push(json!({"ficheiro":nome,"custo_heuristico":nota,"metricas":metricas(v),"familia":v["familia_concepcao"].as_str().unwrap_or("duas_alas"),"referencias_resplan":referencias(v,&biblioteca,p.quartos as u32),"referencias_apenas_inspiracao":true}));
     }
     std::fs::write(path.join("indice.json"),serde_json::to_string_pretty(&indice)?)?;
     Ok(())
@@ -169,6 +276,7 @@ pub(crate) fn executar(entrada:&str,saida:&str)->Result<(),Box<dyn std::error::E
     use super::*;
     fn pedido()->Pedido { serde_json::from_value(json!({"nome":"T3","quartos":3,"wcs":2,"alternativas":3,"terreno":{"largura":15.,"profundidade":30.,"recuo_frente":5.,"recuo_lado":1.5,"recuo_fundo":3.}})).unwrap() }
     #[test] fn gera_t3_sem_llm(){ let r=gerar(&pedido()).unwrap(); assert_eq!(r.len(),3); for (_,v) in r { let p:Projecto=serde_json::from_value(v).unwrap(); assert!(validar_tudo(&p).is_empty()); assert_eq!(p.divisoes.iter().filter(|d|d.tipo=="quarto").count(),3); } }
+    #[test] fn diversidade_nucleos(){ let mut p=pedido(); p.alternativas=8; let r=gerar(&p).unwrap(); assert!(r.iter().any(|(_,v)|v["familia_concepcao"]=="suite_separada")); assert!(r.iter().any(|(_,v)|v["familia_concepcao"]=="social_lateral")); for (_,v) in r {let q:Projecto=serde_json::from_value(v).unwrap();assert!(validar_tudo(&q).is_empty());} }
     #[test] fn determinismo(){ assert_eq!(gerar(&pedido()).unwrap(),gerar(&pedido()).unwrap()); }
     #[test] fn lote_insuficiente(){let mut p=pedido();p.terreno.largura=5.;assert!(gerar(&p).is_err());}
     #[test] fn entradas_invalidas(){let mut p=pedido();p.quartos=100;assert!(gerar(&p).is_err());}
